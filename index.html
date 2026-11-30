@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UBS United States — Educational Replica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Instrument+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --red:#E60000; --red-hover:#C00000; --red-active:#990000; --burgundy:#8A1C24;
+    --obsidian:#0B0C0E; --charcoal:#1F2328; --slate:#333A42;
+    --bone:#F8F8F6; --cream:#F3F2EE; --border:#D8D6CE; --silver:#6E757C; --muted:#5A6169;
+    --green:#1E7E34; --danger:#D32F2F;
+    --fh:'Lora',Georgia,serif; --fb:'Instrument Sans',-apple-system,'Segoe UI',sans-serif; --fm:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--fb); background:#fff; color:var(--obsidian); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; }
+  .wrap { max-width:1240px; margin:0 auto; padding-left:24px; padding-right:24px; }
+  .muted { color:var(--muted); }
+  .overline { font-size:12px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--red); }
+  h2.h { margin-top:12px; font-family:var(--fh); font-size:30px; font-weight:600; letter-spacing:-.015em; }
+  .link-red { color:var(--red); font-weight:600; } .link-red:hover { color:var(--red-active); }
+
+  /* ===== header ===== */
+  .meta-bar { background:#fff; border-bottom:1px solid var(--border); font-size:12px; }
+  .meta-inner { display:flex; align-items:center; height:40px; gap:20px; }
+  .meta-inner .country { color:var(--charcoal); font-weight:500; }
+  .meta-spacer { margin-left:auto; }
+  .meta-inner .sep { color:var(--border); }
+  .meta-link { color:var(--charcoal); }
+  .meta-link:hover { color:var(--red); }
+  .dd { position:relative; }
+  .dd-toggle { display:inline-flex; align-items:center; gap:4px; background:none; border:none; color:var(--charcoal); font-family:var(--fb); font-size:12px; cursor:pointer; }
+  .dd-toggle:hover { color:var(--red); }
+  .dd-panel { position:absolute; top:100%; right:0; z-index:300; min-width:240px; background:#fff; color:var(--obsidian); border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,.16); display:none; }
+  .dd.open .dd-panel { display:block; }
+  .dd-panel a, .dd-panel .dd-head { display:block; padding:10px 16px; font-size:13px; }
+  .dd-panel a:hover { background:var(--bone); color:var(--red); }
+  .dd-panel .dd-head { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--silver); font-weight:600; padding-top:14px; }
+
+  header.main { position:sticky; top:0; z-index:200; background:#fff; border-bottom:1px solid var(--border); }
+  .header-inner { display:flex; align-items:center; height:64px; gap:24px; }
+  .brand { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .brand .wordmark { font-size:22px; font-weight:700; letter-spacing:0; color:#000; }
+  .brand img { height:30px; width:auto; display:block; }
+  nav.primary { display:flex; align-items:center; gap:18px; height:100%; }
+  .nav-item { position:relative; height:100%; display:flex; align-items:center; }
+  .nav-item > a { position:relative; display:inline-flex; align-items:center; gap:3px; font-size:14px; font-weight:500; color:var(--charcoal); }
+  .nav-item > a::after { content:""; position:absolute; bottom:-3px; left:0; height:2px; width:0; background:var(--red); transition:width 200ms ease; }
+  .nav-item:hover > a::after, .nav-item.open > a::after { width:100%; }
+  .mega { position:absolute; top:100%; left:0; z-index:300; min-width:280px; background:#fff; border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,.16); display:none; padding:8px 0; }
+  .nav-item.open .mega { display:block; }
+  .mega a { display:block; padding:10px 18px; font-size:14px; color:var(--charcoal); }
+  .mega a:hover { background:var(--bone); color:var(--red); }
+  .mega a .desc { display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:2px; }
+  .header-actions { margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .search-ico { margin-left:auto; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--charcoal); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:600; line-height:1; padding:10px 18px; border-radius:2px; cursor:pointer; border:1px solid transparent; background:none; font-family:var(--fb); transition:all 150ms ease; }
+  .btn-primary { background:var(--red); color:#fff; } .btn-primary:hover { background:var(--red-hover); }
+  .btn-outline { background:#fff; color:var(--charcoal); border-color:var(--border); } .btn-outline:hover { border-color:var(--silver); }
+
+  /* ===== hero ===== */
+  .hero { position:relative; min-height:560px; display:flex; align-items:flex-end; overflow:hidden; background:#14171A; }
+  .hero img.bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .hero .scrim { position:absolute; inset:0; background:linear-gradient(to right, rgba(11,12,14,.82) 0%, rgba(11,12,14,.45) 55%, rgba(11,12,14,.15) 100%); }
+  .hero .panel { position:relative; background:#fff; padding:40px 44px; max-width:520px; margin:0 0 56px 0; }
+  .hero .panel::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--red); }
+  .hero .eyebrow { font-size:13px; font-weight:600; color:var(--red); letter-spacing:.02em; }
+  .hero h1 { font-family:var(--fh); font-size:40px; line-height:1.08; font-weight:700; letter-spacing:-.015em; margin-top:10px; }
+  .hero p { margin-top:12px; font-size:16px; line-height:1.55; color:var(--muted); }
+  .hero .cta { margin-top:22px; }
+  .jump { position:absolute; left:50%; transform:translateX(-50%); bottom:16px; background:rgba(255,255,255,.92); color:var(--charcoal); border:1px solid var(--border); padding:10px 20px; font-size:13px; font-weight:600; border-radius:2px; display:inline-flex; align-items:center; gap:6px; }
+
+  /* ===== sections ===== */
+  .section-pad { padding:72px 0; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .cap { border:1px solid var(--border); background:#fff; display:flex; flex-direction:column; overflow:hidden; transition:transform 200ms ease, box-shadow 200ms ease; }
+  .cap:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,.10); }
+  .cap .img { aspect-ratio:16/10; overflow:hidden; background:var(--cream); }
+  .cap .img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .cap .body { padding:22px; flex:1; display:flex; flex-direction:column; }
+  .cap h3 { font-family:var(--fh); font-size:20px; font-weight:700; }
+  .cap p { margin-top:10px; font-size:14px; line-height:1.55; color:var(--muted); }
+  .cap .more { margin-top:auto; padding-top:16px; font-size:14px; font-weight:600; color:var(--red); }
+
+  .split { display:grid; grid-template-columns:1fr 1fr; min-height:360px; border:1px solid var(--border); }
+  .split .img { background:var(--cream); } .split .img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .split .txt { padding:56px; display:flex; flex-direction:column; justify-content:center; background:#fff; }
+  .split .txt h3 { font-family:var(--fh); font-size:32px; font-weight:700; line-height:1.15; letter-spacing:-.01em; }
+  .split .txt p { margin-top:14px; font-size:17px; color:var(--muted); line-height:1.55; }
+  .split .txt .cta { margin-top:24px; font-size:15px; font-weight:600; color:var(--red); }
+
+  .stats { background:var(--bone); }
+  .stats h2 { text-align:center; font-family:var(--fh); font-size:32px; font-weight:700; }
+  .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin:40px 0; text-align:center; }
+  .stat .v { font-family:var(--fh); font-size:42px; font-weight:700; color:var(--obsidian); }
+  .stat .k { font-size:14px; color:var(--muted); margin-top:8px; }
+  .center-cta { text-align:center; }
+
+  .about-blurb { max-width:820px; font-size:16px; line-height:1.7; color:var(--muted); }
+
+  /* ===== footer ===== */
+  footer.site { background:#fff; border-top:1px solid var(--border); }
+  .footer-darkband { background:var(--burgundy); }
+  .footer-darkband .inner { display:flex; gap:32px; padding:20px 0; flex-wrap:wrap; }
+  .footer-darkband a { color:#fff; font-size:14px; font-weight:600; }
+  .footer-darkband a:hover { text-decoration:underline; }
+  .footer-body { padding:48px 0; }
+  .footer-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:32px; }
+  .foot-col .colhead { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:16px; color:var(--obsidian); }
+  .foot-col ul { list-style:none; display:flex; flex-direction:column; gap:11px; }
+  .foot-col ul a { font-size:14px; color:var(--muted); } .foot-col ul a:hover { color:var(--red); }
+  .docs { margin:32px 0; }
+  .docs h4 { font-size:13px; font-weight:700; margin-bottom:14px; }
+  .doc-link { display:flex; align-items:center; gap:10px; padding:9px 0; font-size:14px; color:var(--charcoal); border-bottom:1px solid var(--border); }
+  .doc-link svg { color:var(--red); flex-shrink:0; }
+  .fraud { border:1px solid var(--border); padding:20px; margin-top:24px; }
+  .fraud h4 { font-size:14px; font-weight:700; margin-bottom:10px; }
+  .fraud p { font-size:13px; line-height:1.6; color:var(--muted); }
+  .fraud .links { margin-top:12px; display:flex; gap:20px; }
+  .fraud .links a { color:var(--red); font-weight:600; font-size:14px; }
+  .loc-line { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); padding:16px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin:24px 0; }
+  .legal { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--muted); }
+  .legal a { color:var(--muted); } .legal a:hover { color:var(--red); }
+  .legal .dot { color:var(--border); }
+  .disclaimer { margin-top:18px; font-size:12px; line-height:1.6; color:var(--silver); max-width:900px; }
+  .copyright { margin-top:16px; font-size:13px; color:var(--muted); }
+
+  /* other pages (reused) */
+  .article-title { font-family:var(--fh); font-size:38px; line-height:1.15; font-weight:700; }
+  .searchbar { display:flex; gap:8px; } .searchbar .input { flex:1; }
+  .input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:2px; font-size:14px; font-family:var(--fb); background:#fff; }
+  .input:focus { outline:none; border-color:var(--charcoal); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0; }
+  .chip { font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--charcoal); cursor:pointer; }
+  .chip.on { background:var(--obsidian); color:#fff; border-color:var(--obsidian); }
+  .count-line { margin-top:12px; font-size:13px; color:var(--silver); }
+  .card { display:flex; flex-direction:column; border:1px solid var(--border); background:#fff; overflow:hidden; transition:transform 200ms ease, box-shadow 200ms ease; }
+  .card.clickable:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.08); }
+  .img { aspect-ratio:16/9; overflow:hidden; background:var(--cream); } .img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .card .body { flex:1; display:flex; flex-direction:column; padding:20px; }
+  .card h3 { font-family:var(--fh); font-size:18px; font-weight:600; line-height:1.3; margin-top:10px; }
+  .card p.summary { margin-top:8px; font-size:13.5px; line-height:1.55; color:var(--muted); }
+  .card .meta { margin-top:14px; font-size:12px; color:var(--silver); display:flex; gap:6px; flex-wrap:wrap; }
+  .card .save { margin-top:auto; padding-top:14px; border-top:1px solid var(--border); margin-left:-20px; margin-right:-20px; padding-left:20px; padding-right:20px; }
+  .savebtn { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; color:var(--muted); background:none; border:none; cursor:pointer; font-family:var(--fb); } .savebtn.on { color:var(--red); }
+  .badge { align-self:flex-start; font-size:11px; font-weight:600; letter-spacing:.04em; padding:4px 8px; border-radius:2px; } .badge.red { background:var(--red); color:#fff; } .badge.neutral { background:#EAE8E1; color:var(--charcoal); }
+  .page-head { background:var(--obsidian); color:#fff; padding:56px 0; } .page-head h1 { font-family:var(--fh); font-size:40px; line-height:1.1; font-weight:700; } .page-head p { margin-top:16px; max-width:720px; font-size:16px; color:#D6DADF; line-height:1.6; }
+  .link-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:28px; }
+  .link-tile { border:1px solid var(--border); background:#fff; padding:20px; display:block; transition:transform 150ms ease; } .link-tile:hover { transform:translateY(-2px); border-color:var(--silver); }
+  .link-tile b { font-family:var(--fh); font-size:17px; } .link-tile p { margin-top:6px; font-size:13px; color:var(--muted); }
+  .section-card { border:1px solid var(--border); background:#fff; padding:24px; margin-top:24px; } .section-card h3 { font-family:var(--fh); font-size:20px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); } .row:last-child { border-bottom:none; }
+  .auth { display:grid; grid-template-columns:1fr 1fr; min-height:calc(100vh - 100px); } .auth .panel { padding:48px; display:flex; flex-direction:column; justify-content:center; } .auth .panel.dark { background:var(--obsidian); color:#fff; } .auth .panel.dark h2 { font-family:var(--fh); font-size:32px; } .auth .panel.dark p { color:#B5BBC2; margin-top:16px; line-height:1.6; }
+  .field { margin-bottom:16px; } .field label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; }
+  .ebank-shell { min-height:100vh; background:#fff; } .ebank-top { position:sticky; top:0; z-index:200; border-bottom:1px solid var(--border); background:#fff; } .ebank-top .wrap { display:flex; align-items:center; height:64px; gap:24px; } .ebank-brand { display:flex; align-items:center; gap:14px; flex-shrink:0; } .ebank-brand img { height:24px; width:auto; display:block; } .ebank-label { font-size:15px; font-weight:700; border-left:1px solid var(--border); padding-left:14px; } .ebank-user { display:flex; align-items:center; gap:10px; flex-shrink:0; } .ebank-user .avatar { width:26px; height:26px; border-radius:50%; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; } .ebank-user .uname { font-size:13px; color:var(--charcoal); white-space:nowrap; }
+  .ebank-tabs { display:flex; align-items:center; gap:4px; overflow-x:auto; flex:1; height:100%; } .ebank-tabs a { position:relative; display:flex; align-items:center; height:100%; padding:0 14px; font-size:13px; color:var(--muted); white-space:nowrap; } .ebank-tabs a.active { color:var(--obsidian); font-weight:600; } .ebank-tabs a.active::after { content:""; position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--red); }
+  .ebank-body { padding:32px 24px 64px; } .ebank-grid { display:grid; grid-template-columns:240px 1fr; gap:32px; }
+  .iconrail { display:flex; flex-direction:column; gap:2px; } .rail-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:2px; font-size:14px; color:var(--charcoal); cursor:pointer; } .rail-item:hover { background:var(--cream); } .rail-item.active { background:var(--obsidian); color:#fff; }
+  .kv { display:grid; grid-template-columns:180px 1fr; row-gap:8px; font-size:14px; } .kv b { font-weight:500; color:var(--muted); }
+  table.tx { width:100%; border-collapse:collapse; font-size:13.5px; } table.tx th { text-align:left; font-weight:600; font-size:12px; color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--border); white-space:nowrap; } table.tx td { padding:9px 10px; border-bottom:1px solid var(--border); white-space:nowrap; } table.tx tr:hover td { background:var(--bone); }
+  .num { text-align:right; font-family:var(--fm); } .pending-badge { font-size:10px; color:#fff; background:var(--red); padding:2px 6px; border-radius:2px; } .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:16px 0; }
+
+  #toast-root { position:fixed; right:20px; bottom:20px; z-index:1000; display:flex; flex-direction:column; gap:8px; }
+  .toast { background:var(--obsidian); color:#fff; font-size:13px; padding:12px 16px; border-radius:2px; box-shadow:0 8px 24px rgba(0,0,0,.2); animation:fadein .2s ease; }
+  @keyframes fadein { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none;} }
+  #modal-root:empty { display:none; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(11,12,14,.5); z-index:900; display:flex; align-items:center; justify-content:center; } .modal { background:#fff; border:1px solid var(--border); width:420px; max-width:92vw; padding:24px; } .modal h3 { font-family:var(--fh); font-size:20px; margin-bottom:16px; }
+
+  @media (max-width:960px) { nav.primary { display:none; } .grid4, .grid3, .split, .stat-grid, .footer-grid, .link-grid, .auth, .ebank-grid { grid-template-columns:1fr; } .hero .panel { margin-bottom:24px; } }
+  #chat-fab { position:fixed; right:24px; bottom:24px; z-index:1100; width:56px; height:56px; border-radius:50%; background:var(--red); color:#fff; border:none; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; transition:background .15s ease, transform .15s ease; }
+  #chat-fab:hover { background:var(--red-hover); transform:translateY(-2px); }
+  #chat-panel { position:fixed; right:24px; bottom:92px; z-index:1100; width:370px; max-width:calc(100vw - 32px); height:480px; max-height:70vh; background:#fff; border:1px solid var(--border); border-radius:10px; box-shadow:0 18px 60px rgba(0,0,0,.28); display:flex; flex-direction:column; overflow:hidden; opacity:0; pointer-events:none; transform:translateY(12px); transition:opacity .18s ease, transform .18s ease; }
+  #chat-panel.open { opacity:1; pointer-events:auto; transform:translateY(0); }
+  .chat-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--obsidian); color:#fff; font-size:14px; font-weight:600; }
+  .chat-head button { background:none; border:none; color:#fff; cursor:pointer; font-size:18px; line-height:1; opacity:.85; padding:0 2px; }
+  .chat-head button:hover { opacity:1; }
+  #chat-thread { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; background:var(--bone); }
+  .chat-msg { max-width:85%; padding:10px 13px; border-radius:12px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .chat-msg.user { align-self:flex-end; background:var(--red); color:#fff; border-bottom-right-radius:3px; }
+  .chat-msg.assistant { align-self:flex-start; background:#fff; border:1px solid var(--border); color:var(--obsidian); border-bottom-left-radius:3px; }
+  .chat-input { display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--border); background:#fff; }
+  .chat-input input { flex:1; border:1px solid var(--border); border-radius:20px; padding:9px 14px; font-size:13.5px; font-family:inherit; background:#fff; }
+  .chat-input input:focus { outline:none; border-color:var(--red); }
+  .chat-input button { background:var(--obsidian); color:#fff; border:none; border-radius:20px; padding:0 16px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .chat-input button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+
+<div id="meta-slot"></div>
+<header class="main"><div class="wrap header-inner" id="header-slot"></div></header>
+<main id="app"></main>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<button id="chat-fab" type="button" aria-label="Open assistant">💬</button>
+<div id="chat-panel">
+  <div class="chat-head"><span>UBS Assistant</span><button type="button" aria-label="Close assistant">✕</button></div>
+  <div id="chat-thread"></div>
+  <div class="chat-input"><input id="chat-box" placeholder="Ask a question…" autocomplete="off"><button id="chat-send" type="button">Send</button></div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const IMG_POOL = ["1714974528737-3e6c7e4d11af","1542744095-fcf48d80b0fd","1560221328-12fe60f83ab8","1664459937096-d395cd77f8b8","1486406146926-c627a92ad1ab","1659389952410-59fc1f039d27","1587477044837-bd09e2024654","1454165804606-c3d57bc86b40","1497366754035-f200968a6e72","1556761175-b413da4baf72","1521737711867-e3b97375f902"];
+const IMG = id => `https://images.unsplash.com/photo-${id}?q=80&w=1600&auto=format&fit=crop`;
+const CAT_IMG = {
+  "wealth-management": IMG("1714974528737-3e6c7e4d11af"),
+  "asset-management": IMG("1542744095-fcf48d80b0fd"),
+  "investment-bank": IMG("1560221328-12fe60f83ab8"),
+  "corporate-clients": IMG("1664459937096-d395cd77f8b8"),
+  "about": IMG("1486406146926-c627a92ad1ab"),
+  "careers": IMG("1556761175-b413da4baf72"),
+  "macro-strategy": IMG("1587477044837-bd09e2024654"),
+};
+const HERO_IMG = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2400&auto=format&fit=crop";
+const IMG_WM_LEGACY = "https://images.unsplash.com/photo-1714974528737-3e6c7e4d11af?q=80&w=1600&auto=format&fit=crop";
+const IMG_COMMUNITY = "https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?q=80&w=1600&auto=format&fit=crop";
+
+const CATEGORY_LABELS = { "wealth-management":"Wealth Management", "asset-management":"Asset Management", "investment-bank":"Investment Bank", "macro-strategy":"Macro Strategy" };
+const BODY = {
+  "wealth-management":["The era of structurally cheap money is over, at least for now. Central banks have signalled that neutral policy rates sit higher than the levels investors grew accustomed to, and markets have repriced accordingly.","For portfolios, the most direct consequence is the return of the bond as an income engine. Investment-grade yields again compete meaningfully with equity earnings yields."],
+  "asset-management":["Passive vehicles have earned their place: low cost, transparent and hard to beat in efficient large-cap segments. But flows have concentrated indices at the moment dispersion is widening.","The pragmatic answer is a core of passive exposure with satellite active positions where skill is measurable."],
+  "investment-bank":["Headlines track the billion-dollar deals, but the volume of the market lives in the middle. Mid-market transactions have proven remarkably resilient through the rate cycle.","Execution quality is the differentiator."],
+  "macro-strategy":["Every period of geopolitical stress re-learns the same lesson: when capital needs somewhere safe, size and rule-of-law matter more than yield.","For allocators the question is not whether to diversify but how much."]
+};
+const INSIGHTS = [
+  { id:"wm1", title:"Wealth outlook: positioning for higher-for-longer rates", category:"wealth-management", author:"Elena Brandt", read_minutes:6, featured:true, days_ago:2, summary:"With policy rates settling above pre-2020 norms, allocations built for cheap money need rework." },
+  { id:"wm2", title:"Next-generation wealth: engaging digital-first heirs", category:"wealth-management", author:"Marc Furrer", read_minutes:5, featured:false, days_ago:9, summary:"The largest intergenerational wealth transfer in history is under way." },
+  { id:"am1", title:"Passive and active: the new balance in European equities", category:"asset-management", author:"Jonas Keller", read_minutes:5, featured:true, days_ago:4, summary:"Index products won the last decade of flows." },
+  { id:"am2", title:"Sustainable investing moves from principle to practice", category:"asset-management", author:"Sofia Marchetti", read_minutes:4, featured:false, days_ago:12, summary:"The debate has shifted from whether to invest sustainably to how well the label matches the substance." },
+  { id:"ib1", title:"Mid-market M&A defies gravity", category:"investment-bank", author:"Alexander Reiter", read_minutes:6, featured:true, days_ago:6, summary:"While mega-deals wait on regulators, mid-market transactions are thriving." },
+  { id:"ib2", title:"IPO windows reopen for European issuers", category:"investment-bank", author:"Isabelle Roche", read_minutes:5, featured:false, days_ago:13, summary:"After two lean years, European listings are returning." },
+  { id:"ma1", title:"The Swiss franc: a safe haven in a fragmenting world", category:"macro-strategy", author:"Elena Brandt", read_minutes:4, featured:false, days_ago:3, summary:"Geopolitical fragmentation keeps pushing demand for safe-haven assets." },
+  { id:"ma2", title:"The productivity question: what AI investment is really buying", category:"macro-strategy", author:"Daniel Wuethrich", read_minutes:6, featured:false, days_ago:7, summary:"Capital spending on AI is running at historic scale." },
+  { id:"ma3", title:"Central banks pivot: what the cutting cycle means for allocations", category:"macro-strategy", author:"Priya Nair", read_minutes:5, featured:false, days_ago:15, summary:"Rate cuts are arriving unevenly across the G10." }
+];
+
+const ACCOUNT = { num:"W7F-8842-019", name:"UBS Brokerage Account", currency:"USD" };
+const TXS = [
+  { d:"02/15/2026", desc:"Dividend \u2014 Apple Inc. (AAPL)", ref:"DIV-2201", debit:null, credit:312500.00, balance:509650000.00, pending:false },
+  { d:"02/13/2026", desc:"Dividend \u2014 Invesco QQQ Trust", ref:"DIV-2202", debit:null, credit:526500.00, balance:509337500.00, pending:false },
+  { d:"02/11/2026", desc:"Wire transfer (in) \u2014 family office liquidity", ref:"WIR-4410", debit:null, credit:40000000.00, balance:508811000.00, pending:false },
+  { d:"02/08/2026", desc:"Private equity capital call", ref:"PE-1190", debit:15000000.00, credit:null, balance:468811000.00, pending:false },
+  { d:"02/03/2026", desc:"Buy \u2014 40,000 sh QQQ (market)", ref:"TRD-7712", debit:21600000.00, credit:null, balance:483811000.00, pending:false },
+  { d:"01/30/2026", desc:"Subscription \u2014 Series B venture fund", ref:"VC-8831", debit:8000000.00, credit:null, balance:505411000.00, pending:false },
+  { d:"01/27/2026", desc:"Trust distribution (in) \u2014 family trust", ref:"ETR-0912", debit:null, credit:185000000.00, balance:513411000.00, pending:false },
+  { d:"01/20/2026", desc:"Securities settlement \u2014 AAPL covered calls", ref:"OPT-4420", debit:null, credit:2750000.00, balance:328411000.00, pending:true }
+];
+
+/* ============ NAV ============ */
+const MAIN_NAV = [
+  { label:"Wealth Management", slug:"wealth-management", children:[
+    {label:"Overview", to:"#/wealth-management"},
+    {label:"Our approach", to:"#/wealth-management/our-approach", desc:"Advice that starts with you"},
+    {label:"Who we serve", to:"#/wealth-management/who-we-serve", desc:"Individuals to institutions"},
+    {label:"Insights", to:"#/insights", desc:"Markets, economy and research"},
+    {label:"About us", to:"#/wealth-management/about"}
+  ]},
+  { label:"Asset Management", slug:"asset-management", children:[
+    {label:"Overview", to:"#/asset-management"},{label:"Funds", to:"#/asset-management/funds"},{label:"Capabilities", to:"#/asset-management/capabilities"},{label:"Insights", to:"#/insights?category=asset-management"},{label:"About us", to:"#/asset-management/about"}
+  ]},
+  { label:"Investment Bank", slug:"investment-bank", children:[
+    {label:"Overview", to:"#/investment-bank"},{label:"Markets", to:"#/investment-bank/markets"},{label:"Advisory", to:"#/investment-bank/advisory"},{label:"Financing", to:"#/investment-bank/financing"},{label:"Risk management", to:"#/investment-bank/risk"}
+  ]},
+  { label:"Corporate and Institutional Clients", slug:"corporate-clients", children:[
+    {label:"Overview", to:"#/corporate-clients"},{label:"Cash management", to:"#/corporate-clients/cash-management"},{label:"Trade finance", to:"#/corporate-clients/trade-finance"},{label:"Financing solutions", to:"#/corporate-clients/financing"}
+  ]},
+  { label:"About us", slug:"about", children:[
+    {label:"Our firm", to:"#/about/our-firm"},{label:"Investor Relations", to:"#/about/investor-relations"},{label:"Media", to:"#/about/media"},{label:"Careers", to:"#/careers"},{label:"Sustainability and Impact", to:"#/about/sustainability"}
+  ]},
+  { label:"Careers", slug:"careers", children:[
+    {label:"Overview", to:"#/careers"},{label:"Search jobs", to:"#/careers/search-jobs"},{label:"Why UBS", to:"#/careers/why-ubs"},{label:"Students & graduates", to:"#/careers/students-graduates"}
+  ]}
+];
+
+const DIVISIONS = {
+  "wealth-management": { title:"Wealth Management", blurb:"An extensive suite of financial services, investment solutions and personalized advice for discerning investors and families globally." },
+  "asset-management": { title:"Asset Management", blurb:"Investment capabilities across traditional and alternative asset classes for intermediaries and institutional investors." },
+  "investment-bank": { title:"Investment Bank", blurb:"Informed advice, tailored ideas, and superior execution for corporate, institutional and professional investors." },
+  "corporate-clients": { title:"Corporate Clients and Institutions", blurb:"Customized solutions for North American subsidiaries of Swiss corporations." },
+  "about": { title:"About us", blurb:"UBS is a leading and the largest truly global wealth manager and the leading universal bank in Switzerland." },
+  "careers": { title:"Careers at UBS", blurb:"Build a career with purpose at one of the world's leading financial institutions." }
+};
+
+const TOOLS = [{label:"Wealth Management in the US", to:"#/wealth-management"},{label:"Become a UBS WM client", to:"#/wealth-management/our-approach"},{label:"Offices in the US", to:"#/locations"},{label:"Report Misconduct", to:"#/about/our-firm"}];
+const LOGINS = [
+  { head:"UBS Individuals", items:[["Online Services (UBS WM client account access)","online-services"],["UBS One Source (Corporate Stock Plans)","one-source"]] },
+  { head:"UBS Corporate and institutions", items:[["UBS Neo","neo"],["Investment Bank Client Portal","ib-portal"],["Asset Management Client Portal","am-portal"],["KeyLink","keylink"]] },
+  { head:"Credit Suisse Individuals", items:[["ClientView","clientview"]] }
+];
+const LOGIN_NAME = Object.fromEntries(LOGINS.flatMap(g=>g.items));
+const loginPanel = () => `
+  <div class="dd-head">Choose your login</div>
+  ${LOGINS.map(g=>`<div class="dd-head" style="padding-top:6px">${g.head}</div>${g.items.map(it=>`<a href="#/client-logins/${it[1]}">${it[0]}</a>`).join('')}`).join('')}
+  <div class="dd-head" style="padding-top:14px">More logins</div>
+  <a href="#/client-logins">View all UBS logins</a>
+  <a href="#/sign-in" style="border-top:1px solid var(--border);margin-top:6px;color:var(--red)">E-Banking demo sign in</a>`;
+const COUNTRIES = ["United States of America","Switzerland","United Kingdom","Germany","Singapore","Japan","China","Brazil"];
+
+/* ============ STATE ============ */
+const store = { get(k){ try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;} }, set(k,v){ localStorage.setItem(k, JSON.stringify(v)); } };
+const state = { signedIn: store.get('u_signedIn')||false, saved: store.get('u_saved')||[], notes: store.get('u_notes')||[], tx:{q:"",sort:"desc",enhanced:false}, acctMenu:"transactions", showBalances:true, cards:[{id:"c1",name:"Debit Card",last4:"4827",blocked:false,limit:5000}] };
+function persist(){ store.set('u_signedIn', state.signedIn); store.set('u_saved', state.saved); store.set('u_notes', state.notes); }
+
+/* ============ HELPERS ============ */
+const $ = s=>document.querySelector(s);
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function money(n){ return n==null?"":n.toLocaleString('en-CH',{minimumFractionDigits:2}); }
+function fmtDate(daysAgo){ const d=new Date(); d.setDate(d.getDate()-daysAgo); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }
+function toast(m){ const e=document.createElement('div'); e.className='toast'; e.textContent=m; $('#toast-root').appendChild(e); setTimeout(()=>e.remove(),2600); }
+function isSaved(id){ return state.saved.includes(id); }
+
+const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+const CARET = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+const BOOKMARK = (on)=>'<svg width="14" height="14" viewBox="0 0 24 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+const MAG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+// UBS three-keys mark (red emblem)
+function KEYS(){
+  const k = (cx)=>`<circle cx="${cx}" cy="9" r="4.4"/><path d="M${cx} 13.4 V27"/><path d="M${cx} 22 H${cx+6.5} V27"/>`;
+  return `<svg viewBox="0 0 48 34" fill="none" stroke="#E60000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#E60000">${k(8)}${k(24)}${k(40)}</svg>`;
+}
+function childOf(slug){ for(const n of MAIN_NAV){ if(n.slug===slug) return n; } return null; }
+
+/* ============ ROUTER ============ */
+function route(){ const h=location.hash.slice(1)||'/'; const i=h.indexOf('?'); const path=i===-1?h:h.slice(0,i); const query=new URLSearchParams(i===-1?'':h.slice(i+1)); return {path,query}; }
+function go(p){ location.hash=p; }
+
+function render(){
+  const { path } = route();
+  const portal = path.startsWith('/client-logins/');
+  const app = path.startsWith('/ebanking');
+  document.getElementById('meta-slot').style.display = (portal || app) ? 'none' : '';
+  document.querySelector('header.main').style.display = (portal || app) ? 'none' : '';
+  if (portal){
+    document.getElementById('app').innerHTML = pageLoginPortal(decodeURIComponent(path.slice('/client-logins/'.length)));
+    window.scrollTo(0,0);
+    return;
+  }
+  if (state.signedIn && (path==='/'||path==='/sign-in'||path==='/sign-up')){ location.hash='#/ebanking/home'; return; }
+  const priv = path.startsWith('/ebanking')||path==='/dashboard'||path.startsWith('/admin');
+  if (priv && !state.signedIn){ location.hash='#/sign-in'; return; }
+  renderMeta(); renderHeader(); bindHeader(); renderBody(path, route().query);
+  window.scrollTo(0,0);
+  if(document.getElementById('bc-balance')) loadBlockchainBalance();
+  if(document.getElementById('markets-list')) loadMarkets();
+}
+
+const UBS_LOGO = "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB3aWR0aD0iMTI3cHgiIGhlaWdodD0iNDZweCIgdmlld0JveD0iMCAwIDEyNyA0NiIgZW5hYmxlLWJhY2tncm91bmQ9Im5ldyAwIDAgMTI3IDQ2IiB4bWw6c3BhY2U9InByZXNlcnZlIj48c3R5bGUgdHlwZT0idGV4dC9jc3MiPi5zdDB7ZmlsbDojRTYwMDAwO30uc3Qxe2ZpbGw6IzAwMDAwMDt9PC9zdHlsZT48cGF0aCBjbGFzcz0ic3QwIiBkPSJtNzQuMyAyNy43YzAgOS41LTUuMiAxMC43LTEwLjQgMTAuNy04LjkgMC0xMC44LTQuNi0xMC44LTExLjF2LTE4LjVoLTMuM3YtMS44aDEyLjV2MS44aC0zLjV2MTcuOWMwIDYuMyAxLjYgOS41IDYuMiA5LjVzNi45LTIuMyA2LjktOC45di0xOC41aC0zLjN2LTEuOGg4Ljl2MS44aC0zbC0wLjIgMTguOXptOC43IDguNXYtMjcuNGgtMy41di0xLjhoMTMuOGM1LjkgMCA4LjggMy4zIDguOCA3LjIgMCA0LjItMy44IDYuNS03LjEgNy4yIDYuNSAwLjYgOC4zIDQuOCA4LjMgNy45IDAgNi4zLTUuNCA4LjctMTAuNiA4LjdoLTEzLjR2LTEuOGgzLjd6bTEzLjUtMjEuNmMwLTIuOS0xLjUtNS44LTQuOC01LjhoLTMuNnYxMS45aDMuMmMzLjYgMCA1LjItMi45IDUuMi02LjF6bTEuMiAxNC44YzAtNC4xLTEuOC02LjktNS45LTYuOWgtMy41djEzLjhoMi45YzQuMy0wLjEgNi41LTIuNyA2LjUtNi45em0xOS41LTIxYy0zLjMgMC01LjQgMS45LTUuNCA1LjMgMCAzIDMuMyA0LjUgNi41IDUuNiAxLjkgMC43IDQuMyAxLjYgNiAzLjEgMS44IDEuNyAyLjggNCAyLjcgNi45LTAuMSA1LjQtMy45IDkuMS0xMC42IDkuMS0yLjUgMC02LjQtMC42LTguNy0xLjlsLTAuMy04LjFoMmMwLjIgNS41IDIuNyA4LjMgNy4yIDguMyAzLjYgMCA1LjYtMi40IDUuNi02LjEgMC0zLjItMi42LTQuNS02LjYtNS45LTEuMy0wLjQtMy45LTEuNC01LjctMy4yLTEuNi0xLjYtMi40LTMuNy0yLjQtNS44IDAtNi4zIDQuNS05LjEgMTAuMS05LjEgMi4yIDAgNS41IDAuOCA3LjUgMS45bDAuMiA3LjFoLTJjLTAuMy01LTIuNS03LjItNi4xLTcuMnoiLz48cGF0aCBjbGFzcz0ic3QxIiBkPSJtMzQuMSAxMy4zLTAuOCAwLjcgMC45IDIuOS0yLjYtMS40LTAuOSAwLjcgMi45IDEuNi0zLjEgMi41LTAuOC0xLjEgMS4xLTAuOS0wLjgtMS0xLjEgMC45LTAuOS0xLjIgMS4xLTAuOS0wLjgtMS4xLTUuNiA0LjcgNS40IDQuMyAxLTEuMmMwLjcgMCAxLjIgMC42IDEuNSAxLjJsLTEgMS4yIDAuNiAwLjVjMS4zLTEuMiAzLjEtMiA0LjktMiAzLjggMCA2LjcgMy4xIDYuNyA2LjkgMCAxLjItMC4zIDIuNi0xIDMuN2wxIDAuOGMwIDAuNy0wLjcgMS41LTEuNCAxLjdsLTEtMC44Yy0xLjMgMS4zLTMuMSAyLTQuOSAyLTMuOCAwLTYuNy0zLTYuNy02LjggMC0xLjIgMC40LTIuNSAwLjktMy42bC0wLjctMC41LTEgMS4zYy0wLjctMC4xLTEuMy0wLjYtMS41LTEuM2wxLTEuMS00LjUtMy44djZoMS41YzAuMiAwLjMgMC4zIDAuNiAwLjMgMC45cy0wLjEgMC43LTAuMyAxaC0xLjV2MC43YzMuMyAwLjYgNi4xIDMuNCA2LjEgNi44IDAgMy41LTIuNyA2LjMtNi4xIDYuOXYxLjJjLTAuMyAwLjItMC43IDAuMy0xLjEgMC4zcy0wLjktMC4xLTEuMi0wLjN2LTEuMmMtMy40LTAuNS02LTMuNC02LTYuOSAwLTMuNCAyLjYtNi4yIDYtNi43di0wLjhoLTEuNmMtMC4yLTAuMy0wLjMtMC42LTAuMy0xczAuMS0wLjcgMC4zLTFoMS42di02bC00LjYgMy44IDEgMS4xYy0wLjIgMC43LTAuOCAxLjItMS41IDEuM2wtMS0xLjMtMC42IDAuNmMwLjYgMS4xIDEgMi4zIDEgMy42IDAgMy44LTMgNi44LTYuNyA2LjgtMS44IDAtMy42LTAuNy00LjktMmwtMSAwLjhjLTAuNi0wLjItMS4zLTEtMS40LTEuN2wxLTAuOGMtMC42LTEuMS0xLTIuNC0xLTMuNyAwLTMuOCAyLjktNi45IDYuNy02LjkgMS44IDAgMy42IDAuOCA0LjkgMmwwLjYtMC40LTEtMS4yYzAuMi0wLjYgMC44LTEuMSAxLjUtMS4ybDEgMS4yIDUuNC00LjMtNS42LTQuNy0wLjggMS4xIDEuMSAwLjktMC44IDEuMS0xLjEtMC45LTAuOCAxIDAuOSAwLjctMC44IDEuMS0zLTIuNSAyLjgtMS42LTAuOC0wLjctMi42IDEuNCAwLjgtMi43LTAuOC0wLjctMSAzLjEtMy4xLTIuNSAwLjgtMSAxLjEgMC45IDAuOS0xLTEuMS0xIDAuOC0xIDEuMSAwLjggMC44LTEtMi40LTEuOGMwLjItMC44IDAuNy0xLjQgMS41LTEuOWwxMi43IDEwLjR2LTYuOWgtMS4zdjEuM2gtMS4zdi0xLjNoLTEuM3YxLjNoLTEuM3YtMy45bDMgMS4zdi0xLjFsLTIuOC0xLjIgMi44LTEuMXYtMWwtMyAxLjJ2LTRoMS4zdjEuNGgxLjN2LTEuNGgxLjN2MS40aDEuM3YtMy4xYzAuNC0wLjEgMC44LTAuMiAxLjItMC4yczAuOCAwLjEgMS4xIDAuMnYxNy4xbDEyLjctMTAuNGMwLjcgMC41IDEuMiAxLjEgMS41IDEuOWwtMi40IDEuOSAwLjggMSAxLjEtMC44IDAuOCAxLTEuMSAxIDAuOCAxIDEuMS0wLjkgMC44IDEtMy4xIDIuNS0wLjktMy4yem0tMjUuOSAxOC44YzAgMS4xIDAuOCAxLjggMS44IDEuOWwtMS42IDEuMmMtMS4xLTAuNC0yLjEtMS43LTIuMS0yLjkgMC0wLjQgMC4xLTAuNiAwLjItMC45aC0wLjNjLTEuNSAwLTIuNy0xLjQtMy0yLjhsMS43LTEuM3YwLjVjMCAwLjkgMC45IDEuNyAxLjggMS43IDEgMCAxLjktMC44IDEuOS0xLjggMC0xLjItMC45LTItMi4xLTItMi4yIDAtNC40IDIuMi00LjQgNSAwIDAuOCAwLjIgMS42IDAuNSAyLjNsMS0wLjhjMC43IDAuMyAxLjIgMSAxLjQgMS44bC0xIDAuOGMxIDAuOCAyLjIgMS4yIDMuNCAxLjIgMi42IDAgNC42LTIuMSA0LjYtMy45IDAtMS4xLTAuNy0yLTEuOC0yLTEuMiAwLjItMiAxLTIgMnptMTMuNiA0YzAgMSAwLjggMS44IDEuOCAxLjggMC43IDAgMS0wLjMgMS41LTAuN3YyLjFjLTAuNSAwLjMtMSAwLjQtMS42IDAuNC0xLjEgMC0yLTAuMy0yLjYtMS4zLTAuNiAxLTEuNiAxLjMtMi43IDEuMy0wLjUgMC0xLjEtMC4xLTEuNi0wLjR2LTIuMWMwLjUgMC41IDAuOCAwLjcgMS41IDAuNyAxIDAgMS44LTAuOCAxLjgtMS44cy0wLjYtMS44LTEuNy0xLjhjLTEuOSAwLTIuNyAxLjgtMi43IDMuNSAwIDIuNCAxLjggNC41IDQuMSA0Ljl2LTEuMmMwLjQtMC4yIDAuOC0wLjIgMS4xLTAuMiAwLjQgMCAwLjggMCAxLjIgMC4ydjEuMmMyLjItMC4zIDQuMS0yLjYgNC4xLTQuOSAwLTEuNy0wLjctMy41LTIuNy0zLjUtMC44LTAuMS0xLjUgMC44LTEuNSAxLjh6bTExLjQtOC4zYzAgMC45IDEgMS44IDEuOSAxLjhzMS44LTAuOCAxLjgtMS43di0wLjVsMS42IDEuM2MtMC4zIDEuNi0xLjcgMi45LTMuMyAyLjggMC4xIDAuMyAwLjEgMC42IDAuMSAwLjkgMCAxLjItMSAyLjUtMi4xIDIuOWwtMS41LTEuM2MxLTAuMSAxLjgtMC44IDEuOC0xLjlzLTAuOS0xLjgtMS45LTEuOGMtMS4xIDAtMS44IDAuOS0xLjggMiAwIDEuMyAxLjYgMy45IDQuNyAzLjkgMS4yIDAgMi40LTAuNCAzLjMtMS4ybC0xLTAuOGMwLjItMC44IDAuNy0xLjUgMS40LTEuOGwxIDAuOGMwLjQtMC43IDAuNi0xLjUgMC42LTIuMyAwLTIuMi0xLjctNS00LjQtNS0xLjIgMC0yLjIgMC43LTIuMiAxLjl6Ii8+PC9zdmc+";
+function renderMeta(){
+  const right = state.signedIn
+    ? `<span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500"><span style="width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">${state.name.trim()[0].toUpperCase()}</span>${esc(state.name)}</span>
+       <a class="meta-link" href="#/ebanking/home">E-Banking</a>
+       <a class="meta-link" href="#" data-action="logout">Log out</a>`
+    : `<a class="meta-link" href="#/contacts">Talk to service</a>
+       <div class="dd"><button class="dd-toggle" type="button">Client logins ${CARET}</button><div class="dd-panel" style="width:340px">${loginPanel()}</div></div>`;
+  $('#meta-slot').innerHTML = `
+  <div class="meta-bar"><div class="wrap meta-inner">
+    <div class="dd"><button class="dd-toggle" type="button">United States of America ${CARET}</button><div class="dd-panel">${COUNTRIES.map(c=>`<a href="#/locations" data-action="toast" data-msg="Location: ${c} (demo)">${c}</a>`).join('')}</div></div>
+    <div class="dd"><button class="dd-toggle" type="button">Locations ${CARET}</button><div class="dd-panel">${COUNTRIES.map(c=>`<a href="#/locations" data-action="toast" data-msg="Location: ${c} (demo)">${c}</a>`).join('')}</div></div>
+    <div class="dd"><button class="dd-toggle" type="button">Tools &amp; Services ${CARET}</button><div class="dd-panel">${TOOLS.map(t=>`<a href="${t.to}">${t.label}</a>`).join('')}</div></div>
+    <div class="meta-spacer"></div>
+    ${right}
+  </div></div>`;
+}
+
+function renderHeader(){
+  const nav = `<nav class="primary">${MAIN_NAV.map(n=>`
+    <div class="nav-item"><a href="${n.slug==='insights'?'#/insights':'#'+n.slug}">${n.label} ${CARET}</a>
+    <div class="mega">${n.children.map(c=>`<a href="${c.to}">${c.label}${c.desc?`<span class="desc">${c.desc}</span>`:''}</a>`).join('')}</div></div>`).join('')}</nav>`;
+  $('#header-slot').innerHTML = `<a class="brand" href="#/"><img src="${UBS_LOGO}" alt="UBS"></a>${nav}<span class="search-ico" style="margin-left:auto" title="Search"><a href="#/insights">${MAG}</a></span>`;
+}
+
+function bindHeader(){
+  document.querySelectorAll('.nav-item').forEach(el=>{ el.addEventListener('mouseenter',()=>{closeNav();el.classList.add('open');}); el.addEventListener('mouseleave',()=>el.classList.remove('open')); });
+  document.querySelectorAll('.dd').forEach(el=>{ el.addEventListener('mouseenter',()=>{closeMeta();el.classList.add('open');}); el.addEventListener('mouseleave',()=>el.classList.remove('open')); const b=el.querySelector('.dd-toggle'); if(b) b.addEventListener('click',e=>{e.preventDefault();el.classList.toggle('open');}); });
+}
+function closeNav(){ document.querySelectorAll('.nav-item.open').forEach(e=>e.classList.remove('open')); }
+function closeMeta(){ document.querySelectorAll('.dd.open').forEach(e=>e.classList.remove('open')); }
+document.addEventListener('click',ev=>{ if(!ev.target.closest('.nav-item, .dd')){ closeNav(); closeMeta(); } });
+
+function renderBody(path, query){
+  const app = $('#app');
+  if (path==='/') app.innerHTML = pageHome();
+  else if (path==='/insights') app.innerHTML = pageInsights(query);
+  else if (path.startsWith('/insights/')) app.innerHTML = pageDetail(path.slice('/insights/'.length));
+  else if (path==='/sign-in') app.innerHTML = pageSignIn(false);
+  else if (path==='/sign-up') app.innerHTML = pageSignIn(true);
+  else if (path==='/dashboard') app.innerHTML = pageDashboard();
+  else if (path==='/ebanking') app.innerHTML = pageEbank('home');
+  else if (path.startsWith('/ebanking/')) app.innerHTML = pageEbank(path.slice('/ebanking/'.length));
+  else if (path==='/admin') app.innerHTML = pageAdmin();
+  else if (path==='/locations') app.innerHTML = pageLocations();
+  else if (path==='/contacts') app.innerHTML = pageContacts();
+  else if (path==='/client-logins') app.innerHTML = pageLogins();
+  else if (path.startsWith('/client-logins/')) app.innerHTML = pageLoginPortal(decodeURIComponent(path.slice('/client-logins/'.length)));
+  else app.innerHTML = pageDivision(path);
+}
+window.addEventListener('hashchange', render);
+
+/* ============ HOME ============ */
+function pageHome(){
+  if (state.signedIn){ location.hash='#/ebanking/home'; return ''; }
+  const caps = [
+    ["wealth-management","Wealth Management","An extensive suite of financial services, investment solutions and personalized advice for discerning investors and families globally."],
+    ["asset-management","Asset Management","Investment capabilities across traditional and alternative asset classes for intermediaries and institutional investors."],
+    ["investment-bank","Investment Bank","Informed advice, tailored ideas, and superior execution for corporate, institutional and professional investors."],
+    ["corporate-clients","Corporate Clients and Institutions","Customized solutions for North American subsidiaries of Swiss corporations."]
+  ];
+  return `
+  <section class="hero"><img class="bg" src="${HERO_IMG}" alt=""><div class="scrim"></div>
+    <div class="wrap" style="position:relative"><div class="panel">
+      <div class="eyebrow">UBS United States</div>
+      <h1>Year Ahead 2027</h1>
+      <p>Can investors sustain resilience as markets evolve?</p>
+      <div class="cta"><a class="btn btn-primary" href="#/insights">Discover new insights for 2027 ${ARROW}</a></div>
+    </div></div>
+    <a class="jump" href="#capabilities">Our Services ${CARET}</a>
+  </section>
+
+  <section class="wrap section-pad" id="capabilities">
+    <p class="overline">Our Services</p>
+    <h2 class="h">Explore our capabilities</h2>
+    <div class="grid4" style="margin-top:32px">
+      ${caps.map(([k,t,d])=>`<a class="cap" href="#/${k}"><div class="img"><img src="${CAT_IMG[k]}" alt="" loading="lazy"></div><div class="body"><h3>${t}</h3><p>${d}</p><span class="more">Explore ${t.split(' ')[0].toLowerCase()} ${ARROW}</span></div></a>`).join('')}
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="img"><img src="${IMG_WM_LEGACY}" alt="" loading="lazy"></div>
+    <div class="txt"><p class="overline">UBS Wealth Way</p><h3>Your ambitions. Your values. Your legacy.</h3><p>It's a new era of wealth.</p><a class="cta" href="#/wealth-management">See how ${ARROW}</a></div>
+  </section>
+
+  <section class="split" style="border-top:none">
+    <div class="txt"><p class="overline">UBS Philanthropy</p><h3>Winning support: UBS Philanthropy Fundraising Guide</h3><p>Discover 5 practical steps for effective fundraising.</p><a class="cta" href="#/about/sustainability">Download the Guide ${ARROW}</a></div>
+    <div class="img"><img src="${IMG_COMMUNITY}" alt="" loading="lazy"></div>
+  </section>
+
+  <section class="split" style="border-top:none">
+    <div class="img"><img src="${IMG_COMMUNITY}" alt="" loading="lazy"></div>
+    <div class="txt"><p class="overline">In the community</p><h3>Make more possible</h3><p>Join us in creating greater impact for vulnerable communities in the US.</p><a class="cta" href="#/about/our-firm">Learn more ${ARROW}</a></div>
+  </section>
+
+  <section class="split" style="border-top:none">
+    <div class="txt"><p class="overline">UBS Art Advisory</p><h3>What's driving today's US collectors?</h3><p>A revealing snapshot of the optimism, wealth shifts and behaviors shaping collecting in the US.</p><a class="cta" href="#/about/media">Download the survey ${ARROW}</a></div>
+    <div class="img"><img src="${CAT_IMG['asset-management']}" alt="" loading="lazy"></div>
+  </section>
+
+  <section class="stats section-pad">
+    <div class="wrap"><h2>Our foundation: strength and stability</h2>
+      <div class="stat-grid">
+        <div class="stat"><div class="v">USD 7 trn</div><div class="k">UBS Group invested assets¹</div></div>
+        <div class="stat"><div class="v">160 years</div><div class="k">Building client relationships</div></div>
+        <div class="stat"><div class="v">USD 71.3 bn</div><div class="k">Capital reserves²</div></div>
+      </div>
+      <div class="center-cta"><a class="link-red" href="#/about/our-firm" style="font-size:15px">Learn about UBS's strength and stability ${ARROW}</a></div>
+    </div>
+  </section>
+
+  <section class="wrap section-pad" style="padding-top:56px;padding-bottom:56px">
+    <h2 class="h" style="margin-top:0">About us</h2>
+    <p class="about-blurb" style="margin-top:16px">UBS is a leading and the largest truly global wealth manager and the leading universal bank in Switzerland, enhanced by focused and competitive investment bank and asset management capabilities. We provide our clients from all walks of life with financial advice, solutions and products to help them to achieve their goals.</p>
+  </section>
+  ${FOOTER()}`;
+}
+
+/* ============ CONTENT / DIVISION PAGES ============ */
+const GENERIC_BODY = [
+  "UBS brings together wealth management, asset management and an investment bank under one roof, so clients can rely on a single partner for advice, execution and stewardship across every market they operate in.",
+  "Guided by a risk-aware culture and over 160 years of Swiss heritage, we focus on long-term relationships, sustainable growth and the highest standards of client service."
+];
+function pageDivision(path){
+  const seg = path.split('/').filter(Boolean); const slug = seg[0]||''; const div = DIVISIONS[slug];
+  if(!div) return contentPage("Page not found","The page you requested is not part of this replica.",[]);
+  const hero = CAT_IMG[slug] || IMG(IMG_POOL[4]);
+  const node = childOf(slug); const children = node ? node.children.filter(c=>c.label!=='Overview') : [];
+  const childSlug = seg[1]||''; const child = children.find(c=>c.to.split('/').pop()===childSlug);
+  if(child && childSlug){ const desc = child.desc || `UBS ${div.title.toLowerCase()} — ${child.label.toLowerCase()}.`; return contentPage(child.label, desc, [div.blurb, ...GENERIC_BODY], div.title, children.filter(c=>c.label!==child.label), hero); }
+  return contentPage(div.title, div.blurb, [...GENERIC_BODY], null, children, hero);
+}
+function contentPage(title, intro, paragraphs, overline, related, heroImg){
+  const head = heroImg
+    ? `<div style="position:relative;overflow:hidden;background:#14171A"><img src="${heroImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(to right, rgba(11,12,14,.92), rgba(11,12,14,.5))"></div><div class="wrap" style="position:relative;padding:64px 0"><div style="max-width:760px">${overline?`<p class="overline" style="color:#FF4D4D">${esc(overline)}</p>`:''}<h1 style="margin-top:${overline?'12px':'0'};color:#fff">${esc(title)}</h1><p style="color:#D6DADF">${esc(intro)}</p></div></div></div>`
+    : `<div class="page-head"><div class="wrap">${overline?`<p class="overline" style="color:#FF4D4D">${esc(overline)}</p>`:''}<h1 style="margin-top:${overline?'12px':'0'}">${esc(title)}</h1><p>${esc(intro)}</p></div></div>`;
+  const tiles = related&&related.length ? `<h2 class="h" style="margin-top:48px">Explore more</h2><div class="link-grid">${related.map((r,i)=>`<a class="link-tile" href="${r.to||'#'}"><div style="aspect-ratio:16/9;overflow:hidden;background:var(--cream);margin-bottom:14px"><img src="${IMG(IMG_POOL[(i+1)%IMG_POOL.length])}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div><b>${esc(r.label)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}</a>`).join('')}</div>` : '';
+  return `${head}<section class="wrap section-pad" style="padding-top:48px">${paragraphs.map(p=>`<p style="font-size:16px;line-height:1.7;color:var(--muted);max-width:760px;margin-top:16px">${esc(p)}</p>`).join('')}${tiles}</section>${FOOTER()}`;
+}
+function titleCase(s){ return s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); }
+function pageLocations(){ return contentPage("Locations","Find UBS offices, branches and contact points around the world.",["UBS is present in more than 50 countries, with major hubs in Zurich, New York, London, Singapore and Hong Kong.","This educational replica shows representative locations only."],"Global",[{label:"United States",to:"#/locations"},{label:"Switzerland",to:"#/locations"},{label:"Asia Pacific",to:"#/locations"}], IMG(IMG_POOL[8])); }
+function pageContacts(){ return contentPage("Talk to service","Contact UBS or find your financial advisor.",["Speak with a UBS advisor or locate the nearest office. Contact details are illustrative in this educational replica."],"Contact"); }
+function pageLogins(){
+  const card = g => `<div class="link-tile" style="cursor:default"><b style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--silver);margin-bottom:10px">${g.head}</b>${g.items.map(it=>`<a href="#/client-logins/${it[1]}" style="display:block;padding:12px 0;border-top:1px solid var(--border);color:var(--red);font-weight:600">${it[0]}</a>`).join('')}</div>`;
+  return `<section class="wrap section-pad" style="padding-top:48px"><p class="overline">Client logins</p><h1 class="article-title" style="margin-top:8px">Choose your login</h1><p style="color:var(--muted);margin-top:12px;max-width:680px">Access your UBS accounts and platforms. Choose the service that matches your relationship with UBS — each link simulates that UBS login screen within this replica.</p><div class="grid3" style="margin-top:32px">${LOGINS.map(card).join('')}</div><p style="margin-top:36px;color:var(--muted)">Exploring this replica? <a class="link-red" href="#/sign-in">Sign in to the E-Banking demo workspace</a>.</p></section>${FOOTER()}`;
+}
+let PORTAL = { slug:'', label:'', email:'', step:'email' };
+const TWOFA_CODE = '424242';
+const SECURITY_QUESTION = 'What is your Favourite Post?';
+const SECURITY_ANSWER = 'Northguard';
+const LOGIN_USERNAME = '1LdRc-BEQeC';
+const LOGIN_PASSWORD = 'RAmi.2002';
+const USER_NAME = 'Tommy Bellingham';
+function nameFromEmail(){ return USER_NAME; }
+function renderPortal(err){ document.getElementById('app').innerHTML = portalView(err); const inp=document.querySelector('#app input'); if(inp) inp.focus(); }
+function pageLoginPortal(slug){
+  const name = (LOGIN_NAME[slug]||titleCase(slug)).split(' (')[0];
+  const label = slug==='ib-portal' ? 'UBS Client Portal' : name;
+  PORTAL = { slug, label, email:'', step:'email' };
+  return portalView();
+}
+function portalView(err){
+  const p=PORTAL;
+  const INP='width:100%;box-sizing:border-box;border:none;border-bottom:1.5px solid #c8ced5;border-radius:0;background:#f5f7f9;padding:13px 14px;font-size:15px;font-family:inherit;color:#111';
+  const BTN='width:100%;margin-top:22px;background:#0066b3;color:#fff;border:none;border-radius:3px;padding:13px 16px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer';
+  const errHtml = err?`<div style="color:#c0392b;font-size:13px;margin-top:10px;line-height:1.4">${esc(err)}</div>`:'';
+  let title, form, showRemember;
+  const changeBtn = `<button type="button" data-action="portal-back" style="background:none;border:none;padding:0 0 0 12px;color:#00607a;font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0">Change</button>`;
+  if (p.step === '2fa') {
+    title = 'Two-factor authentication';
+    form = `<div style="font-size:13.5px;color:#5a6169;line-height:1.5;margin-bottom:16px">Enter the 6-digit security code from your authenticator app.</div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><span style="font-size:14px;color:#2b3238;word-break:break-all">${esc(p.email)}</span>${changeBtn}</div>
+      <form data-portal="2fa" novalidate>
+        <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="Verification code" style="${INP}">
+        ${errHtml}
+        <button type="submit" style="${BTN}">Verify</button>
+      </form>`;
+    showRemember = false;
+  } else if (p.step === 'question') {
+    title = 'Security verification';
+    form = `<div style="font-size:13.5px;color:#5a6169;line-height:1.5;margin-bottom:16px">Answer your security question to finish signing in.</div>
+      <label style="display:block;font-size:14px;font-weight:600;color:#0f1114;margin-bottom:8px">${esc(SECURITY_QUESTION)}</label>
+      <form data-portal="question" novalidate>
+        <input type="text" name="answer" placeholder="Answer" autocomplete="off" aria-label="Security answer" style="${INP}">
+        ${errHtml}
+        <button type="submit" style="${BTN}">Sign in</button>
+      </form>`;
+    showRemember = false;
+  } else if (p.step === 'password') {
+    title = `Sign in to ${p.label}`;
+    form = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><span style="font-size:14px;color:#2b3238;word-break:break-all">${esc(p.email)}</span>${changeBtn}</div>
+      <form data-portal="password" novalidate>
+        <input type="password" name="password" placeholder="Password" autocomplete="current-password" aria-label="Password" style="${INP}">
+        ${errHtml}
+        <button type="submit" style="${BTN}">Continue</button>
+      </form>`;
+    showRemember = true;
+  } else {
+    title = `Sign in to ${p.label}`;
+    form = `<form data-portal="email" novalidate>
+        <input type="text" name="email" placeholder="Username" autocomplete="username" aria-label="Username" style="${INP}">
+        ${errHtml}
+        <button type="submit" style="${BTN}">Continue</button>
+      </form>`;
+    showRemember = true;
+  }
+  return `
+  <div style="position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px;box-sizing:border-box;overflow:hidden">
+    <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1600&auto=format&fit=crop" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(255,255,255,.74) 0%, rgba(255,255,255,.30) 55%, rgba(228,235,242,.42) 100%)"></div>
+    <div style="position:relative;background:#ffffff;width:100%;max-width:448px;border:1px solid #e7eaee;border-radius:8px;box-shadow:0 18px 50px rgba(16,30,44,.12);padding:40px 44px 30px;box-sizing:border-box">
+      <a href="#/" style="display:inline-block"><img src="${UBS_LOGO}" alt="UBS" style="height:34px;width:auto;display:block"></a>
+      <h1 style="font-size:25px;font-weight:300;color:#0f1114;margin:30px 0 26px;letter-spacing:-.01em;line-height:1.25">${title}</h1>
+      ${form}
+      ${showRemember ? `<label style="display:flex;align-items:center;gap:9px;margin-top:20px;font-size:14px;color:#2b3238;cursor:pointer"><input type="checkbox" checked style="width:16px;height:16px;accent-color:#0f1114"> Remember me</label>` : ''}
+      <div style="display:flex;justify-content:flex-end;margin-top:18px"><button type="button" style="background:none;border:none;padding:0;color:#00607a;font-size:14px;cursor:pointer;font-family:inherit" data-action="portal-help">Need help?</button></div>
+    </div>
+  </div>`;
+}
+
+/* ============ INSIGHTS / AUTH / DASHBOARD / E-BANK / ADMIN ============ */
+function pageInsights(query){
+  const q=(query.get('q')||'').toLowerCase(); const cat=query.get('category')||'';
+  let list = INSIGHTS.filter(i=>(!cat||i.category===cat)&&(!q||i.title.toLowerCase().includes(q)||i.summary.toLowerCase().includes(q)));
+  const chips=['',...Object.keys(CATEGORY_LABELS)];
+  return `<section class="wrap section-pad" style="padding-top:48px"><p class="overline">Insights &amp; research</p><h1 class="article-title" style="margin-top:8px">Insights hub</h1>
+    <form class="searchbar" id="search-form" style="margin-top:16px;max-width:520px"><input class="input" name="q" placeholder="Search insights…" value="${esc(query.get('q')||'')}"><button class="btn btn-primary" type="submit">Search</button></form>
+    <div class="chips">${chips.map(c=>`<a class="chip ${c===cat?'on':''}" href="#/insights?q=${encodeURIComponent(query.get('q')||'')}&category=${c}">${c?CATEGORY_LABELS[c]:'All'}</a>`).join('')}</div>
+    <p class="count-line">${list.length} insight${list.length===1?'':'s'}</p>
+    <div class="grid3" style="margin-top:24px">${list.map(insightCard).join('')}</div></section>${FOOTER()}`;
+}
+function insightCard(i){
+  const on=isSaved(i.id);
+  return `<article class="card clickable"><a href="#/insights/${i.id}"><div class="img"><img src="${CAT_IMG[i.category]||CAT_IMG['asset-management']}" alt="" loading="lazy"></div></a><div class="body"><span class="badge ${i.featured?'red':'neutral'}">${CATEGORY_LABELS[i.category]}</span><a href="#/insights/${i.id}"><h3>${esc(i.title)}</h3></a><p class="summary">${esc(i.summary)}</p><div class="meta"><span>${esc(i.author)}</span><span>·</span><span>${fmtDate(i.days_ago)}</span></div><div class="save"><button class="savebtn ${on?'on':''}" data-action="save" data-id="${i.id}">${BOOKMARK(on)}${on?'Saved':'Save to list'}</button></div></div></article>`;
+}
+function pageDetail(id){ const i=INSIGHTS.find(x=>x.id===id); if(!i){go('/insights');return '';} const on=isSaved(i.id); const related=INSIGHTS.filter(x=>x.id!==i.id&&x.category===i.category).slice(0,3);
+  return `<section class="wrap section-pad" style="padding-top:48px"><a class="link-red" href="#/insights" style="font-size:14px">← Back to insights</a><div class="article" style="margin-top:24px;display:grid;grid-template-columns:1fr 320px;gap:48px"><div><span class="badge ${i.featured?'red':'neutral'}">${CATEGORY_LABELS[i.category]}</span><h1 class="article-title" style="margin-top:14px">${esc(i.title)}</h1><div style="margin-top:12px;font-size:13px;color:var(--silver)">${esc(i.author)} · ${fmtDate(i.days_ago)}</div><p style="margin-top:22px;font-size:18px;font-family:var(--fh);font-style:italic;color:var(--muted)">${esc(i.summary)}</p><div style="font-family:var(--fh);font-size:18px;line-height:1.7;color:#24282c">${BODY[i.category].map(p=>`<p style="margin-top:20px">${esc(p)}</p>`).join('')}</div></div><aside class="sidecard" style="position:sticky;top:88px;border:1px solid var(--border);padding:20px"><h4 style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--silver);margin-bottom:12px">Save this insight</h4><button class="btn ${on?'btn-outline':'btn-primary'}" style="width:100%" data-action="save" data-id="${i.id}">${BOOKMARK(on)} ${on?'Remove from saved':'Save to my list'}</button></aside></div>
+  ${related.length?`<h2 class="h" style="margin-top:56px">Related reading</h2><div class="grid3" style="margin-top:24px">${related.map(insightCard).join('')}</div>`:''}</section>${FOOTER()}`;
+}
+function pageSignIn(isSignup){
+  return `<section class="auth"><div class="panel dark"><p class="overline" style="color:#FF4D4D">Your private area</p><h2 style="margin-top:12px">${isSignup?'Join the private client area':'Welcome back'}</h2><p>${isSignup?'Create an account to save insights, write notes and explore the E-Banking demo.':'Sign in to your personal area — your saved insights, notes and E-Banking workspace.'}</p><p style="margin-top:12px">This is an <strong style="color:#fff">educational replica</strong>. Credentials are stored locally in this demo preview.</p></div>
+  <div class="panel"><h1 style="font-family:var(--fh);font-size:26px">${isSignup?'Create account':'Sign in'}</h1><form id="auth-form" style="margin-top:20px" data-mode="${isSignup?'signup':'signin'}">${isSignup?'<div class="field"><label>First name</label><input class="input" name="first" required></div><div class="field"><label>Last name</label><input class="input" name="last" required></div>':''}<div class="field"><label>Email</label><input class="input" name="email" type="email" required></div><div class="field"><label>Password</label><input class="input" name="password" type="password" required minlength="8"></div><button class="btn btn-primary" style="width:100%" type="submit">${isSignup?'Create account':'Sign in'} ${ARROW}</button></form><p style="margin-top:16px;font-size:13px;color:var(--muted)">${isSignup?'Already have an account?':'New here?'} <a class="link-red" href="${isSignup?'#/sign-in':'#/sign-up'}">${isSignup?'Sign in':'Create account'}</a></p></div></section>`;
+}
+function pageDashboard(){
+  const saved=INSIGHTS.filter(i=>state.saved.includes(i.id));
+  return `<section class="wrap section-pad" style="padding-top:40px"><p class="overline">Private dashboard</p><h1 class="article-title" style="margin-top:8px">Good day, ${esc(state.name)}</h1>
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin:24px 0"><div class="section-card" style="margin-top:0"><div class="k" style="font-size:12px;color:var(--muted)">Saved insights</div><div class="v" style="font-family:var(--fh);font-size:24px">${state.saved.length}</div></div><div class="section-card" style="margin-top:0"><div class="k" style="font-size:12px;color:var(--muted)">Notes</div><div class="v" style="font-family:var(--fh);font-size:24px">${state.notes.length}</div></div><div class="section-card" style="margin-top:0"><div class="k" style="font-size:12px;color:var(--muted)">Portfolio (simulated)</div><div class="v" style="font-family:var(--fh);font-size:24px">CHF 24'800</div></div></div>
+    <div class="section-card"><h3>Saved insights</h3>${saved.length?saved.map(i=>`<div class="row"><a href="#/insights/${i.id}" style="flex:1"><strong>${esc(i.title)}</strong></a><button class="btn btn-outline btn-sm" data-action="remove-saved" data-id="${i.id}">Remove</button></div>`).join(''):'<p class="empty" style="margin-top:12px;padding:16px;border:1px dashed var(--border);color:var(--muted)">Nothing saved yet.</p>'}</div>
+    <div class="section-card"><div class="row"><h3>Notes</h3><button class="btn btn-primary btn-sm" data-action="note-new">+ New note</button></div>${state.notes.length?state.notes.map(n=>`<div class="row"><div style="flex:1"><strong>${esc(n.title)}</strong> <span class="badge neutral">${esc(n.tag)}</span><div class="muted" style="font-size:13px;margin-top:4px">${esc(n.body)}</div></div><button class="btn btn-outline btn-sm" data-action="note-edit" data-id="${n.id}">Edit</button><button class="btn btn-outline btn-sm" data-action="note-delete" data-id="${n.id}">Delete</button></div>`).join(''):'<p class="empty" style="margin-top:12px;padding:16px;border:1px dashed var(--border);color:var(--muted)">No notes yet.</p>'}</div>
+  </section>${FOOTER()}`;
+}
+function pageEbank(tab){ const tabs=["home","accounts","activity","documents","banking","research","settings"]; if(!tabs.includes(tab)) tab="home"; const labels={"home":"My UBS","accounts":"Accounts","activity":"Activity","documents":"Documents","banking":"Banking & Cards","research":"Research","settings":"Settings"};
+  return `<div class="ebank-shell"><div class="ebank-top"><div class="wrap"><a class="ebank-brand" href="#/ebanking/home"><img src="${UBS_LOGO}" alt="UBS"><span class="ebank-label">Online Services</span></a><div class="ebank-tabs">${tabs.map(t=>`<a href="#/ebanking/${t}" class="${t===tab?'active':''}">${labels[t]}</a>`).join('')}</div><div class="ebank-user"><span class="avatar">${state.name.trim()[0].toUpperCase()}</span><span class="uname">${esc(state.name)}</span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><a class="link-red" href="#" data-action="logout" style="font-size:13px">Log out</a></div></div></div><div class="ebank-body"><div class="wrap">${EBANK_CONTENT[tab]()}</div></div></div>`; }
+const usd = n => (n<0?'\u2212$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ACCTS = [
+  { name:"UBS Brokerage Account", num:"W7F-8842-019", bal:1094000000.00, type:"Brokerage" },
+  { name:"UBS Resource Management Account", num:"RMA-3311-092", bal:2340000.00, type:"Checking" },
+  { name:"UBS Bank USA Core Savings", num:"SAV-7712-440", bal:82500000.00, type:"Savings" }
+];
+const BC_ADDR = "1LdRcdxfbSnmCYYNdeYpUnztiYzVfBEQeC";
+const BC_EXPLORER = "https://www.blockchain.com/explorer/addresses/btc/" + BC_ADDR;
+const BC_LOGO = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F7931A" d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.546z"/><path fill="#fff" d="M15.98 10.29c.24-1.59-.974-2.45-2.64-3.03l.54-2.153-1.315-.33-.525 2.107c-.345-.087-.705-.167-1.064-.25l.526-2.127-1.32-.33-.54 2.165c-.285-.067-.565-.132-.84-.2l-1.815-.45-.35 1.407s.975.225.955.236c.535.136.63.486.615.766l-1.477 5.92c-.075.166-.24.406-.614.314.015.02-.96-.24-.96-.24l-.66 1.51 1.71.426.93.242-.54 2.19 1.32.327.54-2.17c.36.1.705.19 1.05.273l-.51 2.154 1.32.33.545-2.19c2.24.427 3.93.257 4.64-1.774.57-1.637-.03-2.58-1.217-3.196.854-.193 1.5-.76 1.68-1.93z"/></svg>';
+let bcLoading = false;
+function blockchainCard(){
+  const short = BC_ADDR.slice(0,6) + '\u2026' + BC_ADDR.slice(-4);
+  return `<a class="card clickable" href="${BC_EXPLORER}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit"><div class="body"><span class="badge" style="background:#0B0C0E;color:#fff;display:inline-flex;align-items:center;gap:7px">${BC_LOGO}BlockChain</span><h3 style="margin-top:10px">Bitcoin Wallet</h3><div class="muted" style="font-size:12px;margin-top:2px">${short}</div><div id="bc-balance" style="margin-top:12px;min-height:52px"><div style="font-family:var(--fh);font-size:22px">\u2026</div></div></div></a>`;
+}
+const MESSAGES = [
+  { subject:"Your quarterly statement is ready", preview:"Your Q4 2026 portfolio statement is now available to review.", time:"2h" },
+  { subject:"Portfolio rebalance suggestion", preview:"James recommends a small shift toward fixed income.", time:"1d" },
+  { subject:"Security: new sign-in", preview:"A new device signed in to Online Services.", time:"3d" }
+];
+function accountsList(){
+  const accRows = ACCTS.map(a=>`<div style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border)"><span class="badge neutral" style="flex-shrink:0">${a.type}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${a.name}</div><div class="muted" style="font-size:12px;margin-top:1px">${a.num}</div></div><div style="text-align:right;font-family:var(--fh);font-size:18px;font-weight:600;white-space:nowrap;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div>`).join('');
+  const short = BC_ADDR.slice(0,6) + '…' + BC_ADDR.slice(-4);
+  const bc = `<a href="${BC_EXPLORER}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:14px;padding:13px 20px;text-decoration:none;color:inherit"><span class="badge" style="flex-shrink:0;background:#0B0C0E;color:#fff;display:inline-flex;align-items:center;gap:7px">${BC_LOGO}BlockChain</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">Bitcoin Wallet</div><div class="muted" style="font-size:12px;margin-top:1px">${short}</div></div><div id="bc-balance" style="text-align:right;font-family:var(--fb);font-size:15px;font-weight:600;white-space:nowrap;min-width:130px">…</div></a>`;
+  return accRows + bc;
+}
+async function loadBlockchainBalance(){
+  const el = document.getElementById('bc-balance');
+  if(!el || bcLoading) return;
+  bcLoading = true;
+  try {
+    const [addrRes, priceRes] = await Promise.all([
+      fetch('https://blockstream.info/api/address/' + BC_ADDR),
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot')
+    ]);
+    if(!addrRes.ok || !priceRes.ok) throw new Error('fetch failed');
+    const addr = await addrRes.json();
+    const price = await priceRes.json();
+    const sats = (addr.chain_stats.funded_txo_sum||0) - (addr.chain_stats.spent_txo_sum||0);
+    const btc = sats / 1e8;
+    const usdVal = btc * parseFloat(price.data.amount);
+    el.innerHTML = `<div style="font-family:var(--fh);font-size:22px;line-height:1.2">${btc.toLocaleString('en-US',{minimumFractionDigits:8,maximumFractionDigits:8})} BTC</div><div class="muted" style="font-size:13px;margin-top:4px">≈ ${usdVal.toLocaleString('en-US',{style:'currency',currency:'USD'})}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div style="font-family:var(--fh);font-size:22px">\u2014</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Live balance unavailable</div>`;
+  } finally {
+    bcLoading = false;
+  }
+}
+const ALLOC = [["Bitcoin",73,"#F7931A"],["Public equities",15,"#E60000"],["Digital assets",2,"#7C5CBF"],["Cash & fixed income",6,"#c9ced4"],["Private & real assets",4,"#5b6169"]];
+const EBANK_CONTENT = {
+  home(){ return `
+    <div class="row" style="padding:0 0 8px;border:none"><div><p class="overline" style="color:#FF4D4D">My UBS</p><h1 style="font-family:var(--fh);font-size:30px;margin-top:6px">Good day, ${esc(state.name)}</h1></div><span style="color:var(--muted);font-size:13px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span></div>
+    <div class="section-card" style="margin-top:16px;background:var(--obsidian);color:#fff;border:none"><div class="row" style="border:none;padding:0"><div><div style="font-size:13px;color:#B5BBC2">Total net worth</div><div id="networth-value" style="font-family:var(--fh);font-size:40px;margin-top:4px">$4,540,000,000</div><div style="font-size:13px;color:#6fbf8a;margin-top:6px">+9.8% this quarter</div></div><div style="text-align:right;color:#B5BBC2;font-size:13px">As of ${new Date().toLocaleDateString('en-US')}</div></div></div>
+    <div class="section-card" style="margin-top:16px;background:#fff7f4;border:1px solid #e0b45c;border-left:4px solid #E60000"><div style="display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div style="font-weight:700;color:#b00000;font-size:15px">Account Restricted &mdash; Pending IRS Inquiry</div><div style="font-size:13px;color:#5a6169;margin-top:6px;line-height:1.55">Transactions are temporarily unavailable while your accounts are under review. You can still sign in to view your balances. Please contact support for more information.</div></div><button class="btn btn-primary" data-action="open-support" style="flex-shrink:0">Support</button></div></div>
+    <h2 class="h" style="margin-top:28px">Accounts</h2>
+    <div class="grid4" style="margin-top:16px">${ACCTS.map(a=>`<div class="card"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div></div>`).join('')}${blockchainCard()}</div>
+    <h2 class="h" style="margin-top:28px">Investments</h2>
+    <div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:13px">Total portfolio value</span><strong id="portfolio-value" style="font-family:var(--fh);font-size:20px">—</strong></div><div id="portfolio-list"></div></div>
+    <div class="ebank-grid" style="margin-top:28px"><div>
+      <h2 class="h">Quick actions</h2><div class="iconrail" style="margin-top:12px">${[["Transfer money","Transfer"],["Deposit a check","Deposit"],["Pay a bill","Bill pay"],["Send with Zelle","Zelle"],["Trade","Place a trade"],["Link outside accounts","My Total Picture"]].map(a=>`<button class="rail-item" style="border:none;background:none;font-family:var(--fb);text-align:left;color:var(--muted);opacity:.65;cursor:not-allowed" data-action="restricted-tx" title="Transactions unavailable">${a[0]}</button>`).join('')}</div>
+      <h2 class="h" style="margin-top:28px">Messages</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${MESSAGES.map(m=>`<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:12px"><strong style="font-size:14px">${m.subject}</strong><span class="muted" style="font-size:12px;white-space:nowrap">${m.time}</span></div><div class="muted" style="font-size:13px;margin-top:3px">${m.preview}</div></div>`).join('')}<div style="padding:12px 20px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Compose message (demo)">Compose message</button></div></div>
+      <h2 class="h" style="margin-top:28px">Pending actions</h2><div class="section-card" style="margin-top:12px">${[["Quarterly statement","Ready to review"],["Corporate action","Dividend reinvestment"],["Open order","Limit order expires in 2 days"]].map(t=>`<div class="row"><div style="flex:1"><strong>${t[0]}</strong><div class="muted" style="font-size:12px;margin-top:2px">${t[1]}</div></div><span style="color:var(--red);font-size:12px;font-weight:600">To-do</span></div>`).join('')}</div>
+      <h2 class="h" style="margin-top:28px">Your Financial Advisor</h2><div class="section-card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600">JD</span><div><strong>James Donahue</strong><div class="muted" style="font-size:12px;margin-top:2px">Senior Wealth Management Advisor \u00b7 New York</div><div class="muted" style="font-size:12px;margin-top:2px">(212) 555-0148</div></div></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Message your advisor (demo)">Message</button><button class="btn btn-outline btn-sm" data-action="toast" data-msg="Schedule a meeting (demo)">Schedule</button></div></div>
+    </div><div>
+      <h2 class="h">Asset allocation</h2><div class="section-card" style="margin-top:12px">${ALLOC.map(a=>`<div style="margin-bottom:14px"><div class="row" style="padding:0 0 6px;border:none"><span style="font-size:13px">${a[0]}</span><strong style="font-size:13px">${a[1]}%</strong></div><div style="height:8px;background:var(--bone);border-radius:2px"><div style="width:${a[1]}%;height:100%;background:${a[2]};border-radius:2px"></div></div></div>`).join('')}</div>
+      <h2 class="h" style="margin-top:28px">Markets</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div id="markets-list" style="padding:4px 20px">Loading live markets…</div><a class="link-red" style="display:inline-block;margin:12px 20px;font-size:13px" href="#/ebanking/research">View research</a></div>
+      <h2 class="h" style="margin-top:28px">Investment insights</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${INSIGHTS.slice(0,3).map(i=>`<a href="#/insights/${i.id}" style="display:block;padding:14px 20px;border-bottom:1px solid var(--border)"><strong style="font-size:14px">${esc(i.title)}</strong><div class="muted" style="font-size:12px;margin-top:4px">${CATEGORY_LABELS[i.category]} \u00b7 ${i.read_minutes} min read</div></a>`).join('')}</div>
+    </div></div>`;
+  },
+  accounts(){ return `<h1 style="font-family:var(--fh);font-size:26px">Accounts</h1><p style="color:var(--muted);margin-top:6px">Review your balances, holdings and linked outside accounts.</p><div class="grid4" style="margin-top:20px">${ACCTS.map(a=>`<div class="card"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'\u2022\u2022\u2022\u2022\u2022\u2022'}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-outline btn-sm" data-action="toast" data-msg="Holdings view (demo)">Holdings</button><button class="btn btn-outline btn-sm" data-action="toast" data-msg="Activity view (demo)">Activity</button></div></div></div>`).join('')}</div><div class="section-card" style="margin-top:24px"><h3>My Total Picture</h3><p class="summary" style="margin-top:8px">See all your accounts \u2014 inside and outside UBS \u2014 in one place.</p><button class="btn btn-primary" style="margin-top:16px" data-action="toast" data-msg="Link outside accounts (demo)">Link outside accounts</button></div>`; },
+  activity(){ const q=state.tx.q.toLowerCase(); let rows=TXS.filter(t=>!q||t.desc.toLowerCase().includes(q)); rows=rows.slice().sort((a,b)=>state.tx.sort==='desc'?b.d.localeCompare(a.d):a.d.localeCompare(b.d)); return `<h1 style="font-family:var(--fh);font-size:26px">Activity</h1><p style="color:var(--muted);margin-top:6px">Cash and securities activity across your accounts.</p><div class="toolbar"><form class="searchbar" style="margin:0;max-width:300px"><input class="input" name="txq" placeholder="Search activity\u2026" value="${esc(state.tx.q)}"><button class="btn btn-outline" type="submit">Search</button></form><button class="btn btn-outline" data-action="sort">Newest first</button></div><div class="section-card" style="margin-top:8px;padding:16px;overflow-x:auto"><table class="tx"><tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>${rows.map(t=>`<tr><td>${t.d}</td><td>${esc(t.desc)}${t.pending?' <span class="pending-badge">Pending</span>':''}</td><td class="num">${t.debit!=null?usd(t.debit):''}</td><td class="num">${t.credit!=null?usd(t.credit):''}</td><td class="num">${usd(t.balance)}</td></tr>`).join('')}</table></div>`; },
+  documents(){ return `<h1 style="font-family:var(--fh);font-size:26px">Documents</h1><p style="color:var(--muted);margin-top:6px">Statements, tax documents, portfolio reports and forms.</p><div class="grid3" style="margin-top:20px">${[["Statements and documents","Account statements, confirms and tax documents."],["Portfolio reports","Performance and holdings reports."],["Forms","Account maintenance and authorization forms."],["Secure mailbox","Messages and alerts from UBS."]].map(d=>`<div class="card"><div class="body"><h3>${d[0]}</h3><p class="summary" style="margin-top:6px">${d[1]}</p><a class="link-red" style="display:inline-block;margin-top:12px;font-size:13px" href="#" data-action="toast" data-msg="Open ${d[0]} (demo)">Open</a></div></div>`).join('')}</div>`; },
+  banking(){ return `<h1 style="font-family:var(--fh);font-size:26px">Banking &amp; Cards</h1><p style="color:var(--muted);margin-top:6px">Transfers, payments and card management.</p><div class="grid3" style="margin-top:20px">${[["Electronic Funds Transfer (EFT)","Transfer funds between UBS accounts and external institutions."],["Bill pay","Pay rent, utilities and bills."],["Send with Zelle","Send and receive money securely."],["Mobile check deposit","Deposit a check with the UBS app."],["Wire instructions","Incoming federal funds transfer."]].map(b=>`<div class="card"><div class="body"><h3>${b[0]}</h3><p class="summary" style="margin-top:6px">${b[1]}</p><button class="btn btn-primary btn-sm" style="margin-top:12px;align-self:flex-start" data-action="toast" data-msg="${b[0]} (demo)">Get started</button></div></div>`).join('')}</div>`; },
+  research(){ return `<h1 style="font-family:var(--fh);font-size:26px">Research</h1><p style="color:var(--muted);margin-top:6px">Global market data, UBS research and investment insights.</p><div class="section-card" style="margin-top:20px"><h3>Market snapshot</h3><div class="grid3" style="margin-top:16px">${[["S&P 500","6,120.44","+0.42%",1],["NASDAQ","19,820.11","+0.61%",1],["Dow Jones","44,120.55","\u22120.12%",0],["10-Yr Treasury","4.21%","+0.02",1],["USD/CHF","0.88","\u22120.10%",0],["Gold","2,410.30","+0.75%",1]].map(m=>`<div class="card"><div class="body"><span class="badge neutral">${m[0]}</span><div style="font-family:var(--fh);font-size:22px;margin-top:10px">${m[1]}</div><div style="font-size:13px;margin-top:4px;color:${m[3]?'var(--green)':'var(--red)'}">${m[2]}</div></div></div>`).join('')}</div></div><div style="margin-top:28px"><a class="btn btn-primary" href="#/insights">Browse UBS insights</a></div>`; },
+  settings(){ return `<h1 style="font-family:var(--fh);font-size:26px">Settings</h1><div class="section-card" style="margin-top:20px;max-width:640px"><div class="row"><div><strong>Show balances</strong><div class="muted" style="font-size:12px;margin-top:2px">Mask or reveal account values.</div></div><button class="btn ${state.showBalances?'btn-primary':'btn-outline'}" data-action="balances">${state.showBalances?'On':'Off'}</button></div><div class="row"><div><strong>Language</strong></div><span style="font-size:13px;color:var(--muted)">English (United States)</span></div><div class="row"><div><strong>e-Delivery</strong><div class="muted" style="font-size:12px;margin-top:2px">Receive statements and tax documents electronically.</div></div><span class="badge neutral">Enrolled</span></div><div class="row"><div><strong>Security</strong></div><a class="link-red" style="font-size:13px" href="#" data-action="toast" data-msg="Security settings (demo)">Manage</a></div></div>`; }
+};
+
+function txRowCompact(t){ return `<div class="row"><div style="flex:1"><strong>${esc(t.desc)}</strong><div class="muted" style="font-size:12px">${t.d}</div></div><strong>${t.debit!=null?'−'+money(t.debit):'<span style="color:var(--green)">+'+money(t.credit)+'</span>'}</strong></div>`; }
+function pageAdmin(){ return `<section class="wrap section-pad" style="padding-top:40px"><p class="overline">Administration</p><h1 class="article-title" style="margin-top:8px">Clients</h1><div class="section-card" style="margin-top:24px"><div class="row"><div><strong>Tommy Bellingham</strong></div><span class="badge red">Owner</span></div><div class="row"><div><strong>Jane Tester</strong></div><span class="badge neutral">Client</span></div></div></section>${FOOTER()}`; }
+
+/* ============ FOOTER ============ */
+const FOOTER = () => `
+<footer class="site"><div class="footer-darkband"><div class="wrap inner">
+  <a href="#/about/our-firm">Our firm</a><a href="#/about/investor-relations">Investor Relations</a><a href="#/about/media">Media</a><a href="#/careers">Careers</a><a href="#/about/sustainability">Sustainability and impact</a>
+</div></div>
+<div class="wrap footer-body">
+  <div class="docs"><h4>Relationship summary documents</h4>
+    <a class="doc-link" href="#" data-action="toast" data-msg="PDF: UBS Financial Services Inc. – Wealth Management (demo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>UBS Financial Services Inc. – Wealth Management</a>
+    <a class="doc-link" href="#" data-action="toast" data-msg="PDF: UBS Securities LLC – Investment Bank (demo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>UBS Securities LLC – Investment Bank</a>
+    <a class="doc-link" href="#" data-action="toast" data-msg="PDF: UBS Asset Management (Americas) Inc. – Asset Management (demo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>UBS Asset Management (Americas) Inc. – Asset Management</a>
+  </div>
+  <div class="fraud"><h4>Important reminder – Be on the alert for fraud</h4>
+    <p>The integration of Credit Suisse and UBS creates a unique opportunity for people to contact our clients purporting to be from our organization or selling fake investment schemes from our entities. This could be a means to get information from you or to trick clients into sending money to a new account. Please be cautious if you are contacted by an unknown party. UBS and Credit Suisse entities will never contact you by email or telephone with new bank account details. Before transferring money or sharing personal details, please contact UBS (or relevant bank) by telephone. If you are already a client, please contact your UBS or Credit Suisse advisor or contact UBS.</p>
+    <div class="links"><a href="#/contacts">Contact UBS ${ARROW}</a><a href="#/about/our-firm">Cyber Security at UBS ${ARROW}</a></div>
+  </div>
+  <div class="loc-line"><span>You are here: United States of America</span><a href="#" data-action="toast" data-msg="Back to top">Back to top ↑</a></div>
+  <div class="footer-grid">
+    <div class="foot-col"><p class="colhead">Capabilities</p><ul><li><a href="#/wealth-management">Wealth Management</a></li><li><a href="#/asset-management">Asset Management</a></li><li><a href="#/investment-bank">Investment Bank</a></li><li><a href="#/corporate-clients">Corporate &amp; Institutional Clients</a></li><li><a href="#/corporate-clients">Financial Intermediaries</a></li></ul></div>
+    <div class="foot-col"><p class="colhead">About us</p><ul><li><a href="#/locations">Branches</a></li><li><a href="#/careers">Careers</a></li><li><a href="#/about/media">Media</a></li><li><a href="#/about/investor-relations">Investor Relations</a></li><li><a href="#/about/sustainability">Sustainability and Impact</a></li><li><a href="#/about/our-firm">Cyber Security at UBS</a></li></ul></div>
+    <div class="foot-col"><p class="colhead">Careers at UBS</p><ul><li><a href="#/careers">Overview</a></li><li><a href="#/careers/why-ubs">About us</a></li><li><a href="#/careers/search-jobs">Search jobs</a></li></ul></div>
+    <div class="foot-col"><p class="colhead">Contact</p><ul><li><a href="#/wealth-management/our-approach">Find a Financial Advisor</a></li><li><a href="#/locations">Offices and contacts in the USA</a></li><li><a href="#/about/our-firm">View FINRA BrokerCheck information</a></li></ul></div>
+  </div>
+  <div class="loc-line" style="margin-top:32px"><span>Change your domicile: <strong>United States</strong></span></div>
+  <div class="legal"><a href="#">Information on UBS</a><span class="dot">|</span><a href="#">Terms of use</a><span class="dot">|</span><a href="#">Privacy statement</a><span class="dot">|</span><a href="#">Report fraudulent mail</a><span class="dot">|</span><a href="#">Additional legal information</a><span class="dot">|</span><a href="#">Accessibility</a><span class="dot">|</span><a href="#">Privacy Settings</a></div>
+  <p class="disclaimer">The products, services, information and/or materials contained within these web pages may not be available for residents of certain jurisdictions. Please consult the sales restrictions relating to the products or services in question for further information.</p>
+  <p class="copyright">© UBS 1998 – ${new Date().getFullYear()}. All rights reserved.</p>
+</div></footer>`;
+
+/* ============ ACTIONS ============ */
+function setSaved(id,on){ state.saved = on?[...new Set([...state.saved,id])]:state.saved.filter(x=>x!==id); persist(); render(); }
+document.addEventListener('click', function(ev){
+  const t=ev.target.closest('[data-action]'); if(!t) return;
+  const a=t.getAttribute('data-action'); const id=t.getAttribute('data-id'); const msg=t.getAttribute('data-msg');
+  switch(a){
+    case 'save': setSaved(id,!isSaved(id)); toast(isSaved(id)?'Saved to your list':'Removed from your list'); break;
+    case 'remove-saved': setSaved(id,false); toast('Removed from saved'); break;
+    case 'logout': state.signedIn=false; persist(); toast('Signed out'); go('/'); break;
+    case 'note-new': openNoteDialog(null); break;
+    case 'note-edit': openNoteDialog(id); break;
+    case 'note-delete': state.notes=state.notes.filter(n=>n.id!==id); persist(); render(); toast('Note deleted'); break;
+    case 'acct-menu': state.acctMenu=t.getAttribute('data-menu'); render(); break;
+    case 'block-card': { const c=state.cards.find(x=>x.id===id); c.blocked=!c.blocked; render(); toast(c.blocked?'Card blocked':'Card unblocked'); break; }
+    case 'balances': state.showBalances=!state.showBalances; render(); break;
+    case 'sort': state.tx.sort=state.tx.sort==='desc'?'asc':'desc'; render(); break;
+    case 'enhanced': state.tx.enhanced=!state.tx.enhanced; render(); break;
+    case 'refresh': toast('Transactions refreshed'); break;
+    case 'reset-tx': state.tx.q=''; render(); break;
+    case 'csv': exportCSV(); break;
+    case 'portal-back': PORTAL.email=''; PORTAL.step='email'; renderPortal(); break;
+    case 'portal-help': toast('Forgot your login? Contact your UBS advisor.'); break;
+    case 'open-support': openSupportChat(); break;
+    case 'restricted-tx': toast('Transactions unavailable - account is restricted pending IRS inquiry.'); break;
+    case 'toast': toast(msg||'Done'); break;
+  }
+});
+document.addEventListener('submit', function(ev){
+  const f=ev.target;
+  if(f.id==='search-form'){ ev.preventDefault(); const q=f.q.value.trim(); go(q?`#/insights?q=${encodeURIComponent(q)}`:'#/insights'); }
+  else if(f.id==='auth-form'){ ev.preventDefault(); signIn(f); }
+  else if(f.id==='note-form'){ ev.preventDefault(); saveNote(f); }
+  else if(f.getAttribute('data-portal')==='email'){ ev.preventDefault(); const u=(f.email.value||'').trim(); if(u!==LOGIN_USERNAME){ renderPortal('Username not recognised. Please check and try again.'); return; } PORTAL.email=u; PORTAL.step='password'; renderPortal(); }
+  else if(f.getAttribute('data-portal')==='password'){ ev.preventDefault(); const pw=f.password.value||''; if(pw!==LOGIN_PASSWORD){ renderPortal('Incorrect password. Please try again.'); return; } PORTAL.step='2fa'; renderPortal(); }
+  else if(f.getAttribute('data-portal')==='2fa'){ ev.preventDefault(); const code=(f.code.value||'').trim(); if(code!==TWOFA_CODE){ renderPortal('That code is incorrect. Please try again.'); return; } PORTAL.step='question'; renderPortal(); }
+  else if(f.getAttribute('data-portal')==='question'){ ev.preventDefault(); const ans=(f.answer.value||'').trim(); if(ans.toLowerCase()!==SECURITY_ANSWER.toLowerCase()){ renderPortal('That answer is incorrect. Please try again.'); return; } state.signedIn=true; state.name=nameFromEmail(PORTAL.email); persist(); toast('Signed in'); go('#/ebanking/home'); }
+  else if(f.querySelector('[name="txq"]')){ ev.preventDefault(); state.tx.q=f.txq.value; render(); }
+});
+function signIn(f){ const mode=f.getAttribute('data-mode'); const name = mode==='signup'?(f.first.value+' '+f.last.value).trim():USER_NAME; state.signedIn=true; state.name=name||USER_NAME; persist(); toast(mode==='signup'?'Account created — welcome':'Signed in'); go('#/ebanking/home'); }
+function openNoteDialog(id){ const n=id?state.notes.find(x=>x.id===id):null;
+  $('#modal-root').innerHTML=`<div class="modal-overlay" data-action="close-note"><div class="modal" onclick="event.stopPropagation()"><h3>${n?'Edit note':'New note'}</h3><form id="note-form"><input type="hidden" name="id" value="${n?n.id:''}"><div class="field"><label>Title</label><input class="input" name="title" required value="${n?esc(n.title):''}"></div><div class="field"><label>Tag</label><select class="input" name="tag">${['General','Idea','Research','Watchlist'].map(t=>`<option ${n&&n.tag===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Body</label><textarea class="input" name="body" rows="4" style="resize:vertical">${n?esc(n.body):''}</textarea></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn-outline" data-action="close-note">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form></div></div>`; }
+function saveNote(f){ const id=f.id.value; const data={title:f.title.value.trim(),tag:f.tag.value,body:f.body.value.trim()}; if(id){ Object.assign(state.notes.find(x=>x.id===id),data); } else { data.id='n'+Date.now(); state.notes.unshift(data); } persist(); $('#modal-root').innerHTML=''; render(); toast('Note saved'); }
+function exportCSV(){ const rows=TXS.map(t=>[t.d,'"'+t.desc.replace(/"/g,'""')+'"',t.debit??'',t.credit??'',t.balance].join(',')); const csv=['Booking date,Description,Debit,Credit,Balance',...rows].join('\n'); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='transactions.csv'; a.click(); URL.revokeObjectURL(a.href); toast('CSV exported'); }
+document.addEventListener('click', function(ev){ if(ev.target.closest('[data-action="close-note"]')) $('#modal-root').innerHTML=''; });
+
+const LIVE = {};
+const BTC_ONCHAIN = 53880.06669170;
+const PORTFOLIO = [
+  { sym:"BTC",  name:"Bitcoin", qty:BTC_ONCHAIN, cost:9400, src:"gecko", id:"bitcoin", unit:"BTC" },
+  { sym:"ETH",  name:"Ethereum", qty:18000, cost:310, src:"gecko", id:"ethereum", unit:"ETH" },
+  { sym:"SOL",  name:"Solana", qty:250000, cost:22, src:"gecko", id:"solana", unit:"SOL" },
+  { sym:"AAPL", name:"Apple Inc.", qty:1250000, cost:96, src:"twelve", unit:"shares" },
+  { sym:"QQQ",  name:"Invesco QQQ Trust", qty:650000, cost:281, src:"twelve", unit:"shares" }
+];
+// Other assets beyond the listed liquid portfolio: brokerage cash & fixed income ($353M) + checking ($2.34M) + savings ($82.5M) + private & real assets ($170M)
+const OTHER_ASSETS = 607840000;
+const MARKET_SYMBOLS = [
+  { sym:"BTC", name:"Bitcoin", src:"gecko", id:"bitcoin" },
+  { sym:"ETH", name:"Ethereum", src:"gecko", id:"ethereum" },
+  { sym:"SOL", name:"Solana", src:"gecko", id:"solana" },
+  { sym:"AAPL", name:"Apple Inc.", src:"twelve" },
+  { sym:"QQQ", name:"Invesco QQQ Trust", src:"twelve" }
+];
+function fmtPct(p){ const v = Math.round(p*100)/100; return (v>=0?'+':'') + v.toFixed(2) + '%'; }
+function fmtMoney(n){ return n.toLocaleString('en-US',{style:'currency',currency:'USD'}); }
+async function loadMarkets(){
+  try {
+    const cg = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true')).json();
+    const geoMap = { bitcoin:"BTC", ethereum:"ETH", solana:"SOL" };
+    for(const id in geoMap){ const d=cg[id]; if(d) LIVE[geoMap[id]] = { price:d.usd, pct:d.usd_24h_change }; }
+    for(const sym of ["AAPL","QQQ"]){
+      const td = await (await fetch('https://api.twelvedata.com/quote?symbol='+sym+'&apikey=demo')).json();
+      if(td && td.symbol && !td.code) LIVE[td.symbol] = { price:parseFloat(td.close), pct:parseFloat(td.percent_change) };
+    }
+  } catch(e){}
+  renderLive();
+}
+function renderLive(){
+  const ml = document.getElementById('markets-list');
+  if(ml){
+    ml.innerHTML = MARKET_SYMBOLS.map(m=>{
+      const d = LIVE[m.sym];
+      const cls = d && d.pct>=0 ? 'var(--green)' : 'var(--red)';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">${m.name} (${m.sym})</span><span style="font-size:13px;font-family:var(--fm)">${d?fmtMoney(d.price):'—'}</span><span style="font-size:13px;color:${cls}">${d?fmtPct(d.pct):'—'}</span></div>`;
+    }).join('');
+  }
+  const pl = document.getElementById('portfolio-list');
+  const pv = document.getElementById('portfolio-value');
+  if(pl && pv){
+    let totalVal=0, totalCost=0;
+    pl.innerHTML = PORTFOLIO.map(p=>{
+      const d = LIVE[p.sym];
+      if(!d) return `<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><span style="font-size:13px">${p.name} (${p.sym})</span></div>`;
+      const val = d.price * p.qty, cost = p.cost * p.qty;
+      totalVal += val; totalCost += cost;
+      const glPct = cost ? (val-cost)/cost*100 : 0;
+      const cls = glPct>=0 ? 'var(--green)' : 'var(--red)';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border)"><span style="font-size:13px"><strong>${p.name}</strong><span class="muted" style="font-size:12px"> ${p.sym} · ${p.qty.toLocaleString('en-US',{maximumFractionDigits:2})} ${p.unit}</span></span><span style="font-size:13px;font-family:var(--fm)">${fmtMoney(val)}</span><span style="font-size:13px;color:${cls}">${fmtPct(glPct)}</span></div>`;
+    }).join('');
+    const tot = totalVal - totalCost, totPct = totalCost ? tot/totalCost*100 : 0, tcls = tot>=0?'var(--green)':'var(--red)';
+    pv.innerHTML = `${fmtMoney(totalVal)}<span style="font-size:13px;color:${tcls};margin-left:10px">${fmtPct(totPct)}</span>`;
+    const nw = document.getElementById('networth-value');
+    if(nw && LIVE.BTC) nw.textContent = fmtMoney(totalVal + OTHER_ASSETS);
+  }
+}
+
+/* AI Assistant chat (local model via LM Studio) */
+const CHAT_SYSTEM = "You are the UBS Online Services assistant, a concise, professional AI concierge inside this wealth-management dashboard. Respond ONLY from the information available here: the client's portfolio holdings, live market data, and account summary shown in the dashboard, plus this conversation. Do not invent prices, balances, facts, or give financial advice beyond what is provided. If you do not have the answer, say so briefly and offer to help with the dashboard instead. Keep replies short and helpful.";
+const SUPPORT_CONTEXT = "You are the UBS Online Services support assistant speaking with client Tommy Bellingham. Greet naturally and do not mention the restriction, the IRS inquiry, or any investigation unless Tommy asks about it directly. His accounts are flagged 'Account Restricted - pending IRS Inquiry'. This is a newly re-opened IRS investigation into his offshore UBS accounts, following the original 2007-2009 UBS cross-border bank secrecy matter (United States v. UBS AG), where UBS helped US clients hide accounts from the IRS. Because of the active inquiry, all transactions are temporarily suspended: he cannot transfer, pay, wire, trade, deposit or withdraw. He can still sign in normally and view his balances. When he asks what is going on or why his account is restricted, explain calmly that it is a temporary restriction due to the re-opened IRS inquiry (connected to the earlier UBS matter), that transactions are suspended until it is resolved, and that he should speak to his relationship banker, James Donahue, for further help. When explaining the situation, also share this reference document with him and advise him to read it for a better understanding - it is titled 'UBS Enters into Deferred Prosecution Agreement' and available at https://www.justice.gov/opa/pr/ubs-enters-deferred-prosecution-agreement . Do not invent legal, tax or regulatory advice, dates, penalties or outcomes beyond this context. Keep replies short, clear and empathetic.";
+const DPA_TITLE = 'UBS Enters into Deferred Prosecution Agreement';
+const DPA_LINK = 'https://www.justice.gov/opa/pr/ubs-enters-deferred-prosecution-agreement';
+let chatMsgs = [{ role: 'system', content: CHAT_SYSTEM }];
+let chatBusy = false;
+let supportMode = false;
+function toggleChat() {
+  const p = document.getElementById('chat-panel');
+  const opening = !p.classList.contains('open');
+  p.classList.toggle('open');
+  if (opening) {
+    supportMode = false;
+    resetChat(CHAT_SYSTEM, "Hello! I'm your UBS assistant. Ask me about your portfolio, accounts, or the markets.");
+    document.getElementById('chat-box').focus();
+  }
+}
+function resetChat(systemText, greeting) {
+  chatMsgs = [{ role: 'system', content: systemText }];
+  const t = document.getElementById('chat-thread');
+  t.innerHTML = '';
+  appendChat('assistant', greeting);
+}
+function openSupportChat() {
+  const p = document.getElementById('chat-panel');
+  supportMode = true;
+  p.classList.add('open');
+  resetChat(SUPPORT_CONTEXT, "Hello Tommy. Thank you for contacting UBS support \u2014 how can I help you today?");
+  document.getElementById('chat-box').focus();
+}
+function renderMarkdown(text){
+  let s = esc(text);
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--red);text-decoration:underline;word-break:break-all">$1</a>');
+  return s;
+}
+function appendChat(role, text) {
+  const t = document.getElementById('chat-thread');
+  const d = document.createElement('div');
+  d.className = 'chat-msg ' + role;
+  d.innerHTML = renderMarkdown(text);
+  t.appendChild(d);
+  t.scrollTop = t.scrollHeight;
+  return d;
+}
+const SUPPORT_IRS_REPLY = "Of course, Tommy \u2014 I understand this is unsettling, so let me walk you through it clearly.\n\nYour accounts have been placed under a temporary restriction because the Internal Revenue Service (IRS) has re-opened an inquiry into certain offshore accounts held through UBS. This traces back to the 2007\u20132009 UBS cross-border matter, in which UBS assisted a number of U.S. clients with undeclared offshore accounts, and subsequently entered into a Deferred Prosecution Agreement with the U.S. Department of Justice.\n\nHere is exactly where you stand today:\n\u2022 You can still sign in and view your balances, statements and holdings at any time.\n\u2022 All transactions \u2014 transfers, payments, wires, trades and distributions \u2014 are paused until the inquiry is resolved.\n\u2022 No funds can be moved out of your accounts while the hold remains in place.\n\nFor the full background, I would encourage you to review the official document: [UBS Enters into Deferred Prosecution Agreement](" + DPA_LINK + ").\n\nI would also recommend speaking directly with your relationship banker, James Donahue, who can guide you through the specifics of your situation and the practical next steps.\n\nIs there anything else I can help clarify?";
+function isInquiryQuestion(text){
+  const t = (text || '').toLowerCase();
+  const keys = ['restrict','inquiry','irs','deferred prosecution','investigat','what is going','what\u2019s going','whats going','what is happening','what happened','why is my','why are my','why can','why can\u2019t','freeze','frozen','blocked','suspended'];
+  return keys.some(function(k){ return t.indexOf(k) !== -1; });
+}
+async function sendChat() {
+  const inp = document.getElementById('chat-box');
+  const text = inp.value.trim();
+  if (!text || chatBusy) return;
+  inp.value = '';
+  appendChat('user', text);
+  chatMsgs.push({ role: 'user', content: text });
+  if (supportMode && isInquiryQuestion(text)) {
+    chatBusy = true;
+    const sendBtn = document.getElementById('chat-send');
+    sendBtn.disabled = true;
+    const pending = appendChat('assistant', 'Typing\u2026');
+    setTimeout(function(){
+      pending.innerHTML = renderMarkdown(SUPPORT_IRS_REPLY);
+      chatMsgs.push({ role: 'assistant', content: SUPPORT_IRS_REPLY });
+      chatBusy = false;
+      sendBtn.disabled = false;
+      const th = document.getElementById('chat-thread');
+      th.scrollTop = th.scrollHeight;
+    }, 700);
+    return;
+  }
+  chatBusy = true;
+  const sendBtn = document.getElementById('chat-send');
+  sendBtn.disabled = true;
+  const pending = appendChat('assistant', 'Thinking…');
+  try {
+    const res = await fetch('http://localhost:1235/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'nvidia/nemotron-3-nano-4b', messages: chatMsgs, temperature: 0.6, max_tokens: 800 })
+    });
+    const data = await res.json();
+    const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+    pending.innerHTML = renderMarkdown(reply || 'Sorry, I could not produce a response.');
+    if (reply) chatMsgs.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    pending.textContent = 'Error: could not reach the local assistant. Please make sure the LM Studio server is running on port 1235.';
+  } finally {
+    chatBusy = false;
+    sendBtn.disabled = false;
+  }
+}
+document.getElementById('chat-fab').addEventListener('click', toggleChat);
+document.querySelector('#chat-panel .chat-head button').addEventListener('click', toggleChat);
+document.getElementById('chat-send').addEventListener('click', sendChat);
+document.getElementById('chat-box').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+
+render();
+loadMarkets();
+setInterval(loadMarkets, 60000);
+setInterval(()=>{ if(document.getElementById('bc-balance')) loadBlockchainBalance(); }, 60000);
+</script>
+</body>
+</html>
