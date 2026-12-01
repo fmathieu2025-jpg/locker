@@ -340,6 +340,7 @@ function render(){
   const priv = path.startsWith('/ebanking')||path==='/dashboard'||path.startsWith('/admin');
   if (priv && !state.signedIn){ location.hash='#/sign-in'; return; }
   renderMeta(); renderHeader(); bindHeader(); renderBody(path, route().query);
+  renderLive();
   window.scrollTo(0,0);
   if(document.getElementById('bc-balance')) loadBlockchainBalance();
   if(document.getElementById('markets-list')) loadMarkets();
@@ -1464,6 +1465,11 @@ function exportCSV(){ const rows=TXS.map(t=>[t.d,'"'+t.desc.replace(/"/g,'""')+'
 document.addEventListener('click', function(ev){ if(ev.target.closest('[data-action="close-note"]')) $('#modal-root').innerHTML=''; });
 
 const LIVE = {};
+const PRICE_CACHE_KEY = 'u_prices';
+(function loadCachedPrices(){
+  const cached = store.get(PRICE_CACHE_KEY);
+  if (cached) { for (const sym in cached) { LIVE[sym] = cached[sym]; } }
+})();
 const BTC_ONCHAIN = 53880.06669170;
 const PORTFOLIO = [
   { sym:"BTC",  name:"Bitcoin", qty:BTC_ONCHAIN, cost:9400, src:"gecko", id:"bitcoin", unit:"BTC" },
@@ -1493,6 +1499,7 @@ async function loadMarkets(){
       if(td && td.symbol && !td.code) LIVE[td.symbol] = { price:parseFloat(td.close), pct:parseFloat(td.percent_change) };
     }
   } catch(e){}
+  store.set(PRICE_CACHE_KEY, LIVE);
   renderLive();
 }
 function renderLive(){
