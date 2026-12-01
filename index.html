@@ -1602,17 +1602,18 @@ async function sendChat() {
   sendBtn.disabled = true;
   const pending = appendChat('assistant', 'Thinking…');
   try {
-    const res = await fetch('http://localhost:1235/v1/chat/completions', {
+    const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'nvidia/nemotron-3-nano-4b', messages: chatMsgs, temperature: 0.6, max_tokens: 800 })
+      body: JSON.stringify({ messages: chatMsgs, temperature: 0.6, max_tokens: 800 })
     });
+    if (!res.ok) { const err = await res.json().catch(function(){ return {}; }); throw new Error(err.error || ('Assistant error (HTTP ' + res.status + ')')); }
     const data = await res.json();
-    const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+    const reply = (data.reply || '').trim();
     pending.innerHTML = renderMarkdown(reply || 'Sorry, I could not produce a response.');
     if (reply) chatMsgs.push({ role: 'assistant', content: reply });
   } catch (e) {
-    pending.textContent = 'Error: could not reach the local assistant. Please make sure the LM Studio server is running on port 1235.';
+    pending.textContent = 'Error: ' + (e && e.message ? e.message : 'could not reach the assistant. Please try again.');
   } finally {
     chatBusy = false;
     sendBtn.disabled = false;
