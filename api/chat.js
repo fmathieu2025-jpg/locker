@@ -1,8 +1,8 @@
-// Vercel serverless function: proxy chat requests to an OpenAI-compatible API.
+// Vercel serverless function: proxy chat requests to a FREE, OpenAI-compatible AI provider (Groq).
 // Set these environment variables in your Vercel project:
-//   OPENAI_API_KEY   (required)
-//   OPENAI_BASE_URL  (optional, default https://api.openai.com/v1)
-//   OPENAI_MODEL     (optional, default gpt-4o-mini)
+//   OPENAI_API_KEY   (required) - free key from https://console.groq.com
+//   OPENAI_BASE_URL  (optional, default https://api.groq.com/openai/v1)
+//   OPENAI_MODEL     (optional, default llama-3.3-70b-versatile)
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -14,8 +14,8 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) { res.status(500).json({ error: 'Server not configured: missing OPENAI_API_KEY.' }); return; }
 
-  const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
-  const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+  const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
+  const model = process.env.OPENAI_MODEL || 'llama-3.3-70b-versatile';
 
   let body;
   try {
