@@ -1,8 +1,8 @@
-// Vercel serverless function: proxy chat requests to a FREE, OpenAI-compatible AI provider (Groq).
+// Vercel serverless function: proxy chat requests to a FREE, OpenAI-compatible AI provider (Google Gemini).
 // Set these environment variables in your Vercel project:
-//   OPENAI_API_KEY   (required) - free key from https://console.groq.com
-//   OPENAI_BASE_URL  (optional, default https://api.groq.com/openai/v1)
-//   OPENAI_MODEL     (optional, default llama-3.3-70b-versatile)
+//   OPENAI_API_KEY   (required) - free key from https://aistudio.google.com
+//   OPENAI_BASE_URL  (optional, default https://generativelanguage.googleapis.com/v1beta/openai)
+//   OPENAI_MODEL     (optional, default gemini-2.0-flash)
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -14,8 +14,8 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) { res.status(500).json({ error: 'Server not configured: missing OPENAI_API_KEY.' }); return; }
 
-  const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
-  const model = process.env.OPENAI_MODEL || 'llama-3.3-70b-versatile';
+  const baseUrl = (process.env.OPENAI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/+$/, '');
+  const model = process.env.OPENAI_MODEL || 'gemini-2.0-flash';
 
   let body;
   try {
