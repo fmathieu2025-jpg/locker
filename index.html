@@ -308,8 +308,8 @@ const COUNTRIES = ["United States of America","Switzerland","United Kingdom","Ge
 
 /* ============ STATE ============ */
 const store = { get(k){ try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;} }, set(k,v){ localStorage.setItem(k, JSON.stringify(v)); } };
-const state = { signedIn: store.get('u_signedIn')||false, saved: store.get('u_saved')||[], notes: store.get('u_notes')||[], tx:{q:"",sort:"desc",enhanced:false}, acctMenu:"transactions", showBalances:true, cards:[{id:"c1",name:"Debit Card",last4:"4827",blocked:false,limit:5000}] };
-function persist(){ store.set('u_signedIn', state.signedIn); store.set('u_saved', state.saved); store.set('u_notes', state.notes); }
+const state = { signedIn: store.get('u_signedIn')||false, name: store.get('u_name')||'Tommy Bellingham', saved: store.get('u_saved')||[], notes: store.get('u_notes')||[], tx:{q:"",sort:"desc",enhanced:false}, acctMenu:"transactions", showBalances:true, cards:[{id:"c1",name:"Debit Card",last4:"4827",blocked:false,limit:5000}] };
+function persist(){ store.set('u_signedIn', state.signedIn); store.set('u_name', state.name); store.set('u_saved', state.saved); store.set('u_notes', state.notes); }
 
 /* ============ HELPERS ============ */
 const $ = s=>document.querySelector(s);
