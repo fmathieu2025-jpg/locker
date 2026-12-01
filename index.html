@@ -754,7 +754,7 @@ function renderFiatStatement(acct){
     const cls = t.dir>0 ? 'var(--green)' : 'var(--red)';
     const sign = t.dir>0 ? '+' : '\u2212';
     return `<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">${t.d}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)">${esc(t.desc)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);color:${cls};white-space:nowrap">${sign}${stmtUSD(t.amt)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);white-space:nowrap">${stmtUSD(run)}</td></tr>`;
-  }).join('');
+  });
   return stmtHeader(acct)
     + stmtSummary([["Opening balance",stmtUSD(open)],["Total credits",stmtUSD(credits)],["Total debits",stmtUSD(debits)],["Closing balance",stmtUSD(close)]])
     + stmtTable([{t:'Date'},{t:'Description'},{t:'Amount',a:'right'},{t:'Balance',a:'right'}], rows)
@@ -799,7 +799,7 @@ async function renderBitcoinStatement(){
       const cls = i.type==='Received' ? 'var(--green)' : 'var(--red)';
       const sign = i.type==='Received' ? '+' : '\u2212';
       return `<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">${i.date}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)"><strong>${i.type}</strong></td><td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--fm);font-size:12px">${esc(i.txid)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);color:${cls};white-space:nowrap">${sign}${stmtBtc(i.sats)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);white-space:nowrap;color:var(--muted)">${usdLabel(i.sats)}</td></tr>`;
-    }).join('');
+    });
     const sub = l => '<div style="font-size:11px;color:var(--muted);font-weight:400;margin-top:2px">'+l+'</div>';
     const extra = `<p style="margin-top:4px">Bitcoin balances and activity are sourced from the public blockchain for address <span style="font-family:var(--fm)">${BC_ADDR}</span>. <a class="link-red" href="${BC_EXPLORER}" target="_blank" rel="noopener noreferrer">View on blockchain.com ${ARROW}</a></p>`;
     const shell = stmtHeader(acct)
