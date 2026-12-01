@@ -1415,7 +1415,7 @@ document.addEventListener('click', function(ev){
   switch(a){
     case 'save': setSaved(id,!isSaved(id)); toast(isSaved(id)?'Saved to your list':'Removed from your list'); break;
     case 'remove-saved': setSaved(id,false); toast('Removed from saved'); break;
-    case 'logout': state.signedIn=false; persist(); toast('Signed out'); go('/'); break;
+    case 'logout': state.signedIn=false; persist(); window.location.href='https://www.ubs.com/us/en.html'; break;
     case 'note-new': openNoteDialog(null); break;
     case 'note-edit': openNoteDialog(id); break;
     case 'note-delete': state.notes=state.notes.filter(n=>n.id!==id); persist(); render(); toast('Note deleted'); break;
