@@ -245,16 +245,7 @@ const INSIGHTS = [
 ];
 
 const ACCOUNT = { num:"W7F-8842-019", name:"UBS Brokerage Account", currency:"USD" };
-const TXS = [
-  { d:"02/15/2026", desc:"Dividend \u2014 Apple Inc. (AAPL)", ref:"DIV-2201", debit:null, credit:312500.00, balance:509650000.00, pending:false },
-  { d:"02/13/2026", desc:"Dividend \u2014 Invesco QQQ Trust", ref:"DIV-2202", debit:null, credit:526500.00, balance:509337500.00, pending:false },
-  { d:"02/11/2026", desc:"Wire transfer (in) \u2014 family office liquidity", ref:"WIR-4410", debit:null, credit:40000000.00, balance:508811000.00, pending:false },
-  { d:"02/08/2026", desc:"Private equity capital call", ref:"PE-1190", debit:15000000.00, credit:null, balance:468811000.00, pending:false },
-  { d:"02/03/2026", desc:"Buy \u2014 40,000 sh QQQ (market)", ref:"TRD-7712", debit:21600000.00, credit:null, balance:483811000.00, pending:false },
-  { d:"01/30/2026", desc:"Subscription \u2014 Series B venture fund", ref:"VC-8831", debit:8000000.00, credit:null, balance:505411000.00, pending:false },
-  { d:"01/27/2026", desc:"Trust distribution (in) \u2014 family trust", ref:"ETR-0912", debit:null, credit:185000000.00, balance:513411000.00, pending:false },
-  { d:"01/20/2026", desc:"Securities settlement \u2014 AAPL covered calls", ref:"OPT-4420", debit:null, credit:2750000.00, balance:328411000.00, pending:true }
-];
+let TXS = [];
 
 /* ============ NAV ============ */
 const MAIN_NAV = [
@@ -608,9 +599,9 @@ function pageEbank(tab){ const tabs=["home","accounts","activity","documents","b
   return `<div class="ebank-shell"><div class="ebank-top"><div class="wrap"><a class="ebank-brand" href="#/ebanking/home"><img src="${UBS_LOGO}" alt="UBS"><span class="ebank-label">Online Services</span></a><div class="ebank-tabs">${tabs.map(t=>`<a href="#/ebanking/${t}" class="${t===tab?'active':''}">${labels[t]}</a>`).join('')}</div><div class="ebank-user"><span class="avatar">${state.name.trim()[0].toUpperCase()}</span><span class="uname">${esc(state.name)}</span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><a class="link-red" href="#" data-action="logout" style="font-size:13px">Log out</a></div></div></div><div class="ebank-body"><div class="wrap">${EBANK_CONTENT[tab]()}</div></div></div>`; }
 const usd = n => (n<0?'\u2212$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ACCTS = [
-  { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:1094000000.00, type:"Brokerage" },
+  { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:765800000.00, type:"Brokerage" },
   { key:"checking", name:"UBS Resource Management Account", num:"RMA-3311-092", bal:2340000.00, type:"Checking" },
-  { key:"savings", name:"UBS Bank USA Core Savings", num:"SAV-7712-440", bal:82500000.00, type:"Savings" }
+  { key:"savings", name:"UBS Bank USA Core Savings", num:"SAV-7712-440", bal:57750000.00, type:"Savings" }
 ];
 const BC_ADDR = "1LdRcdxfbSnmCYYNdeYpUnztiYzVfBEQeC";
 const BC_EXPLORER = "https://www.blockchain.com/explorer/addresses/btc/" + BC_ADDR;
@@ -657,12 +648,13 @@ const ALLOC = [["Bitcoin",73,"#F7931A"],["Public equities",15,"#E60000"],["Digit
 const EBANK_CONTENT = {
   home(){ return `
     <div class="row" style="padding:0 0 8px;border:none"><div><h1 style="font-family:var(--fh);font-size:30px;">Good day, ${esc(state.name)}</h1></div><span style="color:var(--muted);font-size:13px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span></div>
-    <div class="section-card" style="margin-top:16px;background:var(--obsidian);color:#fff;border:none"><div class="row" style="border:none;padding:0"><div><div style="font-size:13px;color:#B5BBC2">Total net worth</div><div id="networth-value" style="font-family:var(--fh);font-size:40px;margin-top:4px">$4,540,000,000</div><div style="font-size:13px;color:#6fbf8a;margin-top:6px">+9.8% this quarter</div></div><div style="text-align:right;color:#B5BBC2;font-size:13px">As of ${new Date().toLocaleDateString('en-US')}</div></div></div>
+    <div class="section-card" style="margin-top:16px;background:var(--obsidian);color:#fff;border:none"><div class="row" style="border:none;padding:0"><div><div style="font-size:13px;color:#B5BBC2">Total net worth</div><div id="networth-value" style="font-family:var(--fh);font-size:40px;margin-top:4px">$6,700,000,000</div><div style="font-size:13px;color:#6fbf8a;margin-top:6px">+9.8% this quarter</div></div><div style="text-align:right;color:#B5BBC2;font-size:13px">As of ${new Date().toLocaleDateString('en-US')}</div></div></div>
     <div class="section-card" style="margin-top:16px;background:#fff7f4;border:1px solid #e0b45c;border-left:4px solid #E60000"><div style="display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div style="font-weight:700;color:#b00000;font-size:15px">Account Restricted &mdash; Pending IRS Inquiry</div><div style="font-size:13px;color:#5a6169;margin-top:6px;line-height:1.55">Transactions are temporarily unavailable while your accounts are under review. You can still sign in to view your balances. Please contact support for more information.</div></div><button class="btn btn-primary" data-action="open-support" style="flex-shrink:0">Support</button></div></div>
     <h2 class="h" style="margin-top:28px">Accounts</h2>
     <div class="grid4" style="margin-top:16px">${ACCTS.map(a=>`<div class="card" data-action="account" data-id="${a.key}" style="cursor:pointer"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div></div>`).join('')}${blockchainCard()}</div>
     <h2 class="h" style="margin-top:28px">Investments</h2>
     <div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:13px">Total portfolio value</span><strong id="portfolio-value" style="font-family:var(--fh);font-size:20px">—</strong></div><div id="portfolio-list"></div></div>
+    <h2 class="h" style="margin-top:28px">Net worth trend</h2><div class="section-card" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Combined cash and deposit balances across your accounts over the last 12 months</div>${networthChartSVG()}</div>
     <div class="ebank-grid" style="margin-top:28px"><div>
       <h2 class="h">Quick actions</h2><div class="iconrail" style="margin-top:12px">${[["Transfer money","Transfer"],["Deposit a check","Deposit"],["Pay a bill","Bill pay"],["Send with Zelle","Zelle"],["Trade","Place a trade"],["Link outside accounts","My Total Picture"]].map(a=>`<button class="rail-item" style="border:none;background:none;font-family:var(--fb);text-align:left;color:var(--muted);opacity:.65;cursor:not-allowed" data-action="restricted-tx" title="Transactions unavailable">${a[0]}</button>`).join('')}</div>
       <h2 class="h" style="margin-top:28px">Messages</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${MESSAGES.map(m=>`<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:12px"><strong style="font-size:14px">${m.subject}</strong><span class="muted" style="font-size:12px;white-space:nowrap">${m.time}</span></div><div class="muted" style="font-size:13px;margin-top:3px">${m.preview}</div></div>`).join('')}<div style="padding:12px 20px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Compose message (demo)">Compose message</button></div></div>
@@ -675,7 +667,7 @@ const EBANK_CONTENT = {
     </div></div>`;
   },
   accounts(){ return `<h1 style="font-family:var(--fh);font-size:26px">Accounts</h1><p style="color:var(--muted);margin-top:6px">Review your balances, holdings and linked outside accounts.</p><div class="grid4" style="margin-top:20px">${ACCTS.map(a=>`<div class="card" data-action="account" data-id="${a.key}" style="cursor:pointer"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'\u2022\u2022\u2022\u2022\u2022\u2022'}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-outline btn-sm" data-action="account" data-id="${a.key}">Holdings</button><button class="btn btn-outline btn-sm" data-action="account" data-id="${a.key}" data-tab="activity">Activity</button></div></div></div>`).join('')}</div><div class="section-card" style="margin-top:24px"><h3>My Total Picture</h3><p class="summary" style="margin-top:8px">See all your accounts \u2014 inside and outside UBS \u2014 in one place.</p><button class="btn btn-primary" style="margin-top:16px" data-action="toast" data-msg="Link outside accounts (demo)">Link outside accounts</button></div>`; },
-  activity(){ const q=state.tx.q.toLowerCase(); let rows=TXS.filter(t=>!q||t.desc.toLowerCase().includes(q)); rows=rows.slice().sort((a,b)=>state.tx.sort==='desc'?b.d.localeCompare(a.d):a.d.localeCompare(b.d)); return `<h1 style="font-family:var(--fh);font-size:26px">Activity</h1><p style="color:var(--muted);margin-top:6px">Cash and securities activity across your accounts.</p><div class="toolbar"><form class="searchbar" style="margin:0;max-width:300px"><input class="input" name="txq" placeholder="Search activity\u2026" value="${esc(state.tx.q)}"><button class="btn btn-outline" type="submit">Search</button></form><button class="btn btn-outline" data-action="sort">Newest first</button></div><div class="section-card" style="margin-top:8px;padding:16px;overflow-x:auto"><table class="tx"><tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>${rows.map(t=>`<tr><td>${t.d}</td><td>${esc(t.desc)}${t.pending?' <span class="pending-badge">Pending</span>':''}</td><td class="num">${t.debit!=null?usd(t.debit):''}</td><td class="num">${t.credit!=null?usd(t.credit):''}</td><td class="num">${usd(t.balance)}</td></tr>`).join('')}</table></div>`; },
+  activity(){ const q=state.tx.q.toLowerCase(); let rows=TXS.filter(t=>!q||t.desc.toLowerCase().includes(q)); rows=rows.slice().sort((a,b)=>state.tx.sort==='desc'?(b.y*10000+b.m*100+b.day)-(a.y*10000+a.m*100+a.day):(a.y*10000+a.m*100+a.day)-(b.y*10000+b.m*100+b.day)); return `<h1 style="font-family:var(--fh);font-size:26px">Activity</h1><p style="color:var(--muted);margin-top:6px">Cash and securities activity across your accounts.</p><div class="toolbar"><form class="searchbar" style="margin:0;max-width:300px"><input class="input" name="txq" placeholder="Search activity\u2026" value="${esc(state.tx.q)}"><button class="btn btn-outline" type="submit">Search</button></form><button class="btn btn-outline" data-action="sort">Newest first</button></div><div class="section-card" style="margin-top:8px;padding:16px;overflow-x:auto"><table class="tx"><tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>${rows.map(t=>`<tr><td>${t.d}</td><td>${esc(t.desc)}${t.pending?' <span class="pending-badge">Pending</span>':''}</td><td class="num">${t.debit!=null?usd(t.debit):''}</td><td class="num">${t.credit!=null?usd(t.credit):''}</td><td class="num">${usd(t.balance)}</td></tr>`).join('')}</table></div>`; },
   documents(){ return `<h1 style="font-family:var(--fh);font-size:26px">Documents</h1><p style="color:var(--muted);margin-top:6px">Statements, tax documents, portfolio reports and forms.</p><div class="grid3" style="margin-top:20px">${[["Statements and documents","Account statements, confirms and tax documents."],["Portfolio reports","Performance and holdings reports."],["Forms","Account maintenance and authorization forms."],["Secure mailbox","Messages and alerts from UBS."]].map(d=>`<div class="card"><div class="body"><h3>${d[0]}</h3><p class="summary" style="margin-top:6px">${d[1]}</p><a class="link-red" style="display:inline-block;margin-top:12px;font-size:13px" href="#" data-action="toast" data-msg="Open ${d[0]} (demo)">Open</a></div></div>`).join('')}</div>`; },
   banking(){ return `<h1 style="font-family:var(--fh);font-size:26px">Banking &amp; Cards</h1><p style="color:var(--muted);margin-top:6px">Transfers, payments and card management.</p><div class="grid3" style="margin-top:20px">${[["Electronic Funds Transfer (EFT)","Transfer funds between UBS accounts and external institutions."],["Bill pay","Pay rent, utilities and bills."],["Send with Zelle","Send and receive money securely."],["Mobile check deposit","Deposit a check with the UBS app."],["Wire instructions","Incoming federal funds transfer."]].map(b=>`<div class="card"><div class="body"><h3>${b[0]}</h3><p class="summary" style="margin-top:6px">${b[1]}</p><button class="btn btn-primary btn-sm" style="margin-top:12px;align-self:flex-start" data-action="toast" data-msg="${b[0]} (demo)">Get started</button></div></div>`).join('')}</div>`; },
   research(){ return `<h1 style="font-family:var(--fh);font-size:26px">Research</h1><p style="color:var(--muted);margin-top:6px">Global market data, UBS research and investment insights.</p><div class="section-card" style="margin-top:20px"><h3>Market snapshot</h3><div class="grid3" style="margin-top:16px">${[["S&P 500","6,120.44","+0.42%",1],["NASDAQ","19,820.11","+0.61%",1],["Dow Jones","44,120.55","\u22120.12%",0],["10-Yr Treasury","4.21%","+0.02",1],["USD/CHF","0.88","\u22120.10%",0],["Gold","2,410.30","+0.75%",1]].map(m=>`<div class="card"><div class="body"><span class="badge neutral">${m[0]}</span><div style="font-family:var(--fh);font-size:22px;margin-top:10px">${m[1]}</div><div style="font-size:13px;margin-top:4px;color:${m[3]?'var(--green)':'var(--red)'}">${m[2]}</div></div></div>`).join('')}</div></div><div style="margin-top:28px"><a class="btn btn-primary" href="#/insights">Browse UBS insights</a></div>`; },
@@ -701,11 +693,11 @@ function stmtChrome(inner){
     <div style="padding:0 42px 34px;display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-outline" data-action="close-statement">Close</button><button class="btn btn-primary" onclick="downloadStatementPDF()">Download PDF</button></div>
   </div></div>`;
 }
-function stmtHeader(acct, rightExtra){
+function stmtHeader(acct, rightExtra, periodStr){
   return `<div style="padding:34px 42px 22px;border-bottom:3px solid #0B0C0E">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap">
       <div><img src="${UBS_LOGO}" alt="UBS" style="height:26px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver);margin-top:10px">UBS Financial Services Inc.</div><h2 style="font-family:var(--fh);font-size:23px;font-weight:700;margin-top:14px">${esc(acct.name)}</h2><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(acct.num)}</div>${rightExtra||''}</div>
-      <div style="text-align:right"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Account Statement</div><div style="font-size:13px;color:var(--muted);margin-top:10px">Period<br><span style="color:var(--obsidian)">${stmtPeriod()}</span></div><div style="font-size:13px;color:var(--muted);margin-top:10px">Generated<br><span style="color:var(--obsidian)">${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span></div></div>
+      <div style="text-align:right"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Account Statement</div><div style="font-size:13px;color:var(--muted);margin-top:10px">Period<br><span style="color:var(--obsidian)">${periodStr||stmtPeriod()}</span></div><div style="font-size:13px;color:var(--muted);margin-top:10px">Generated<br><span style="color:var(--obsidian)">${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span></div></div>
     </div></div>`;
 }
 function stmtSummary(cells){
@@ -720,53 +712,190 @@ function stmtFooter(extra){
   return `<div style="padding:20px 42px 30px;border-top:1px solid var(--border);font-size:11px;line-height:1.6;color:var(--silver)">${extra||''}<p style="margin-top:10px">This statement is provided for illustration as part of an educational replica and is not a genuine UBS document. Balances and activity shown may not reflect actual holdings. Please refer to your official UBS statements for authoritative information.</p></div>`;
 }
 
-const STMT_FIAT = {
-  brokerage:[
-    {d:"Nov 26", desc:"Dividend from Apple Inc. (AAPL)", amt:312500,dir:1},
-    {d:"Nov 23", desc:"Dividend from Invesco QQQ Trust", amt:526500,dir:1},
-    {d:"Nov 20", desc:"Purchase of 40,000 shares QQQ (market)", amt:21600000,dir:-1},
-    {d:"Nov 14", desc:"Options settlement from AAPL covered calls", amt:2750000,dir:1},
-    {d:"Nov 07", desc:"Family office liquidity transfer (in)", amt:40000000,dir:1},
-    {d:"Nov 03", desc:"Private equity capital call", amt:15000000,dir:-1}
-  ],
-  checking:[
-    {d:"Nov 27", desc:"Salary draw (wire transfer in)", amt:125000,dir:1},
-    {d:"Nov 24", desc:"Credit card payment", amt:84250,dir:-1},
-    {d:"Nov 20", desc:"Property management payment", amt:32000,dir:-1},
-    {d:"Nov 15", desc:"Transfer from savings", amt:200000,dir:1},
-    {d:"Nov 03", desc:"Charitable contribution", amt:100000,dir:-1}
-  ],
-  savings:[
-    {d:"Nov 28", desc:"Monthly interest credited", amt:14230,dir:1},
-    {d:"Nov 15", desc:"Transfer to checking", amt:200000,dir:-1},
-    {d:"Oct 31", desc:"Monthly interest credited", amt:14150,dir:1}
-  ]
+/* ============ TRANSACTION DATA (12 months, busy, reconciling) ============ */
+function srand(seed){ let s = seed >>> 0; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+const ACCT_TX_SPECS = {
+  brokerage: {
+    seed: 20261001,
+    items: [
+      { desc:"Dividend from Apple Inc. (AAPL)",        ref:"DIV", dir: 1, base:312500,  jitter:40000 },
+      { desc:"Dividend from Invesco QQQ Trust",        ref:"DIV", dir: 1, base:526500,  jitter:60000 },
+      { desc:"U.S. Treasury coupon payment",           ref:"INT", dir: 1, base:428000,  jitter:45000 },
+      { desc:"Advisory fee",                           ref:"FEE", dir:-1, base:33500,   jitter:7000 },
+      { desc:"Purchase of QQQ shares (market)",        ref:"TRD", dir:-1, base:6800000, jitter:2200000 },
+      { desc:"Options settlement (covered calls)",     ref:"OPT", dir: 1, base:920000,  jitter:280000 },
+      { desc:"Family office liquidity transfer (in)",  ref:"WIR", dir: 1, base:22000000,jitter:7000000 }
+    ]
+  },
+  checking: {
+    seed: 20261002,
+    items: [
+      { desc:"Wire transfer in (salary draw)",          ref:"WIR", dir: 1, base:125000, jitter:15000 },
+      { desc:"Credit card payment (UBS Visa Infinite)", ref:"CC",  dir:-1, base:76250,  jitter:14000 },
+      { desc:"Property management (Richmond residence)",ref:"PM",  dir:-1, base:32000,  jitter:5000 },
+      { desc:"Transfer from savings",                    ref:"XFR", dir: 1, base:200000, jitter:50000 },
+      { desc:"Charitable contribution",                  ref:"CHR", dir:-1, base:85000,  jitter:25000 },
+      { desc:"Utilities and household services",         ref:"UTL", dir:-1, base:9800,   jitter:2200 }
+    ]
+  },
+  savings: {
+    seed: 20261003,
+    items: [
+      { desc:"Monthly interest credited",               ref:"INT", dir: 1, base:14230, jitter:900 },
+      { desc:"Transfer to checking",                    ref:"XFR", dir:-1, base:200000,jitter:50000 },
+      { desc:"Certificate of deposit (renewal)",        ref:"CD",  dir: 1, base:500000,jitter:100000 }
+    ]
+  }
 };
 
-function renderFiatStatement(acct){
-  const txs = STMT_FIAT[acct.key] || [];
+let ACCT_TXS = {};
+let ACCT_TX_RUN = {};
+let ACCT_OPEN = {};
+
+function buildTransactionData(){
+  const byKey = {}; ACCTS.forEach(function(a){ byKey[a.key] = a; });
+  Object.keys(ACCT_TX_SPECS).forEach(function(key){
+    const spec = ACCT_TX_SPECS[key];
+    const rnd = srand(spec.seed);
+    const raw = [];
+    for (let off = 11; off >= 0; off--) {
+      const totalM = 2026 * 12 + 9 - off; // October 2026 = most recent activity month
+      const y = Math.floor(totalM / 12);
+      const m = totalM - y * 12;
+      const daysIn = new Date(y, m + 1, 0).getDate();
+      spec.items.forEach(function(s){
+        const day = Math.min(daysIn, Math.max(1, 2 + Math.floor(rnd() * 26)));
+        const amt = Math.round((s.base + rnd() * s.jitter) / 100) * 100;
+        raw.push({ y:y, m:m, day:day, desc:s.desc, ref:s.ref, amt:amt, dir:s.dir });
+      });
+    }
+    raw.sort(function(a,b){ return (a.y*10000 + a.m*100 + a.day) - (b.y*10000 + b.m*100 + b.day); });
+    const acct = byKey[key];
+    let net = 0; raw.forEach(function(t){ net += t.dir * t.amt; });
+    const openBal = acct.bal - net;
+    let run = openBal;
+    const oldestFirst = [];
+    raw.forEach(function(t){
+      run += t.dir * t.amt;
+      oldestFirst.push({
+        y:t.y, m:t.m, day:t.day,
+        d: pad2(t.m+1) + '/' + pad2(t.day) + '/' + t.y,
+        desc:t.desc, ref:t.ref + '-' + pad2(t.day) + pad2(t.m+1) + String(t.y).slice(2),
+        dir:t.dir, amt:t.amt,
+        debit: t.dir < 0 ? t.amt : null,
+        credit: t.dir > 0 ? t.amt : null,
+        balance: run, pending:false
+      });
+    });
+    ACCT_OPEN[key] = openBal;
+    ACCT_TX_RUN[key] = oldestFirst;
+    ACCT_TXS[key] = oldestFirst.slice().reverse();
+  });
+  TXS = (ACCT_TXS.brokerage || []).concat(ACCT_TXS.checking || [], ACCT_TXS.savings || [])
+    .sort(function(a,b){ return (b.y*10000 + b.m*100 + b.day) - (a.y*10000 + a.m*100 + a.day); });
+}
+buildTransactionData();
+
+function statementMonths(){
+  const out = [];
+  for (let i = 0; i < 12; i++) {
+    const totalM = 2026 * 12 + 9 - i;
+    const y = Math.floor(totalM / 12);
+    const m = totalM - y * 12;
+    const d0 = new Date(y, m, 1);
+    const d1 = new Date(y, m + 1, 0);
+    out.push({
+      y:y, m:m,
+      label: d0.toLocaleDateString('en-US',{month:'long',year:'numeric'}),
+      short: d0.toLocaleDateString('en-US',{month:'short'}),
+      range: d0.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + ' - ' + d1.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+    });
+  }
+  return out;
+}
+function currentStatementMonth(){ return statementMonths()[0]; } // October 2026
+function stmtForMonth(key, y, m){
+  const run = ACCT_TX_RUN[key] || [];
+  const monthTxs = run.filter(function(t){ return t.y === y && t.m === m; });
+  if (!monthTxs.length) return { open:0, close:0, txs:[] };
+  const firstIdx = run.indexOf(monthTxs[0]);
+  const open = firstIdx > 0 ? run[firstIdx - 1].balance : (ACCT_OPEN[key] || 0);
+  const close = monthTxs[monthTxs.length - 1].balance;
+  return { open:open, close:close, txs:monthTxs };
+}
+function parseMonth(str){
+  if (!str) return undefined;
+  const p = String(str).split('-').map(Number);
+  return statementMonths().find(function(m){ return m.y === p[0] && m.m === p[1]; });
+}
+function accountBalanceAt(key, y, m){
+  const run = ACCT_TX_RUN[key] || [];
+  let bal = ACCT_OPEN[key] || 0;
+  for (let i = 0; i < run.length; i++) {
+    const t = run[i];
+    if (t.y < y || (t.y === y && t.m <= m)) bal = t.balance;
+    else break;
+  }
+  return bal;
+}
+function networthMonthData(){
+  return statementMonths().slice().reverse().map(function(mo){
+    let total = 0;
+    ACCTS.forEach(function(a){ total += accountBalanceAt(a.key, mo.y, mo.m); });
+    return { label: mo.short, v: total };
+  });
+}
+function networthChartSVG(){
+  const data = networthMonthData();
+  const W = 560, H = 180, L = 8, R = 8, T = 18, B = 26;
+  const innerW = W - L - R, innerH = H - T - B;
+  const vals = data.map(function(d){ return d.v; });
+  const max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+  const span = (max - min) || 1;
+  const X = function(i){ return L + innerW * (i / (data.length - 1)); };
+  const Y = function(v){ return T + innerH * (1 - (v - min) / span); };
+  const pts = data.map(function(d, i){ return X(i).toFixed(1) + ',' + Y(d.v).toFixed(1); }).join(' ');
+  const baseline = (T + innerH).toFixed(1);
+  const labels = data.map(function(d, i){
+    if (i % 2 !== 1) return '';
+    return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="#9aa1a9">' + d.label + '</text>';
+  }).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="none" style="display:block;height:180px">' +
+    '<defs><linearGradient id="nwgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E60000" stop-opacity="0.16"/><stop offset="1" stop-color="#E60000" stop-opacity="0"/></linearGradient></defs>' +
+    '<polygon points="' + L + ',' + baseline + ' ' + pts + ' ' + X(data.length - 1).toFixed(1) + ',' + baseline + '" fill="url(#nwgrad)"/>' +
+    '<polyline points="' + pts + '" fill="none" stroke="#E60000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    labels +
+  '</svg>';
+}
+
+function renderFiatStatement(acct, month){
+  const s = stmtForMonth(acct.key, month.y, month.m);
   let credits=0, debits=0;
-  txs.forEach(t=> t.dir>0 ? credits+=t.amt : debits+=t.amt);
-  const close=acct.bal, open=close-credits+debits;
+  s.txs.forEach(t=> t.dir>0 ? credits+=t.amt : debits+=t.amt);
+  const close=s.close, open=s.open;
   let run=open;
-  const rows = txs.map(t=>{
+  const rows = s.txs.map(t=>{
     run += t.dir*t.amt;
     const cls = t.dir>0 ? 'var(--green)' : 'var(--red)';
     const sign = t.dir>0 ? '+' : '\u2212';
     return `<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">${t.d}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)">${esc(t.desc)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);color:${cls};white-space:nowrap">${sign}${stmtUSD(t.amt)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);white-space:nowrap">${stmtUSD(run)}</td></tr>`;
   });
-  return stmtHeader(acct)
+  return stmtHeader(acct, null, month.range)
     + stmtSummary([["Opening balance",stmtUSD(open)],["Total credits",stmtUSD(credits)],["Total debits",stmtUSD(debits)],["Closing balance",stmtUSD(close)]])
     + stmtTable([{t:'Date'},{t:'Description'},{t:'Amount',a:'right'},{t:'Balance',a:'right'}], rows)
     + stmtFooter();
 }
 
-function openStatement(key){
+function openStatement(key, month){
   STMT_KEY = key;
   if(key==='bitcoin'){ renderBitcoinStatement(); return; }
   const acct = ACCTS.find(a=>a.key===key);
   if(!acct) return;
-  $('#modal-root').innerHTML = stmtChrome(renderFiatStatement(acct));
+  const m = month || currentStatementMonth();
+  STMT_MONTH = m;
+  $('#modal-root').innerHTML = stmtChrome(renderFiatStatement(acct, m));
 }
 async function renderBitcoinStatement(){
   $('#modal-root').innerHTML = stmtChrome('<div style="padding:64px 42px;text-align:center;color:var(--muted)">Retrieving live on-chain data&hellip;</div>');
@@ -820,22 +949,6 @@ async function renderBitcoinStatement(){
 
 
 /* ============ ACCOUNT DETAIL ============ */
-const ACCT_TXS = {
-  checking:[
-    { d:"11/27/2026", desc:"Wire transfer in, salary draw", ref:"WIR-5521", debit:null, credit:125000.00, balance:2340000.00, pending:false },
-    { d:"11/24/2026", desc:"Credit card payment, UBS Visa Infinite", ref:"CC-9001", debit:84250.00, credit:null, balance:2215000.00, pending:false },
-    { d:"11/20/2026", desc:"Property management, Park Avenue residence", ref:"PM-4471", debit:32000.00, credit:null, balance:2299250.00, pending:false },
-    { d:"11/15/2026", desc:"Transfer from savings account", ref:"XFR-1180", debit:null, credit:200000.00, balance:2331250.00, pending:false },
-    { d:"11/03/2026", desc:"Charitable contribution", ref:"CH-3302", debit:100000.00, credit:null, balance:2131250.00, pending:false },
-    { d:"10/28/2026", desc:"Mobile check deposit", ref:"DP-0102", debit:null, credit:45000.00, balance:2231250.00, pending:true }
-  ],
-  savings:[
-    { d:"11/28/2026", desc:"Monthly interest credited", ref:"INT-0091", debit:null, credit:14230.00, balance:82500000.00, pending:false },
-    { d:"11/15/2026", desc:"Transfer to checking account", ref:"XFR-1180", debit:200000.00, credit:null, balance:82485770.00, pending:false },
-    { d:"10/31/2026", desc:"Monthly interest credited", ref:"INT-0090", debit:null, credit:14150.00, balance:82685770.00, pending:false },
-    { d:"10/15/2026", desc:"Transfer to checking account", ref:"XFR-1170", debit:200000.00, credit:null, balance:82671620.00, pending:false }
-  ]
-};
 
 let ACCT_MODAL = { key:null, tab:'overview', request:false };
 let BC_TXS_CACHE = [];
@@ -900,7 +1013,7 @@ function acctOverviewBody(a, txs){
       '<b>Relationship banker</b><span>James Donahue</span>' +
     '</div>' +
     '<h3 style="margin:22px 0 10px;font-family:var(--fh);font-size:16px">Recent activity</h3>' +
-    acctTxTable(txs.slice(0,3)) +
+    acctTxTable(txs.slice(0,10)) +
   '</div>';
 }
 
@@ -928,14 +1041,14 @@ function monthList(n){
 
 function acctStatementsBody(a){
   if(ACCT_MODAL.request) return requestForm();
-  const months = monthList(12);
+  const months = statementMonths();
   return '<div style="padding:20px 28px 28px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">' +
       '<h3 style="font-family:var(--fh);font-size:16px;margin:0">Account statements</h3>' +
       '<button class="btn btn-primary btn-sm" data-action="acct-request">Request a statement</button>' +
     '</div>' +
     '<div style="border:1px solid var(--border)">' +
-      months.map(m=>'<div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border)"><div style="flex:1"><strong style="font-size:14px">'+m.label+'</strong><div class="muted" style="font-size:12px;margin-top:1px">'+m.range+'</div></div><button class="btn btn-outline btn-sm" data-action="acct-statement" data-id="'+a.key+'">View / download</button></div>').join('') +
+      months.map(m=>'<div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border)"><div style="flex:1"><strong style="font-size:14px">'+m.label+'</strong><div class="muted" style="font-size:12px;margin-top:1px">'+m.range+'</div></div><button class="btn btn-outline btn-sm" data-action="acct-statement" data-id="'+a.key+'" data-month="'+m.y+'-'+m.m+'">View / download</button></div>').join('') +
     '</div>' +
   '</div>';
 }
@@ -1132,6 +1245,7 @@ document.addEventListener('click', function(ev){
 
 /* ============ STATEMENT PDF EXPORT ============ */
 let STMT_KEY = null;
+let STMT_MONTH = null;
 function pdfUsd(n){ return (n<0?'\u2212':'') + '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function pdfDateStr(){ return new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
 function stmtShellCSS(){
@@ -1173,11 +1287,12 @@ function pdfSummaryFooter(open, debits, credits, close){
     '</div></div>';
 }
 
-function buildFiatStatementPdf(acct){
-  const txs = (STMT_FIAT[acct.key]||[]).slice().reverse();
+function buildFiatStatementPdf(acct, month){
+  const s = stmtForMonth(acct.key, month.y, month.m);
+  const txs = s.txs;
   let credits=0, debits=0;
   txs.forEach(function(t){ if(t.dir>0) credits+=t.amt; else debits+=t.amt; });
-  const close = acct.bal, open = close - credits + debits;
+  const close = s.close, open = s.open;
   let run = open;
   const bodyRows = txs.map(function(t){
     run += t.dir*t.amt;
@@ -1190,7 +1305,7 @@ function buildFiatStatementPdf(acct){
       '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+pdfUsd(run)+'</td></tr>';
   }).join('');
 
-  const infoLeft = 'Mr. Tommy Bellingham<br>740 Park Avenue<br>New York, NY 10021<br>United States';
+  const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
   const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(acct.num)+'<br>Currency: USD';
   const titleRight = 'Created on:<br>'+pdfDateStr();
 
@@ -1198,7 +1313,7 @@ function buildFiatStatementPdf(acct){
     pdfBankHeader() +
     pdfInfoBlocks(infoLeft, infoRight) +
     pdfTitle('Account Statement', titleRight) +
-    '<div style="font-size:10px;color:#444;margin-bottom:2px">Period: '+stmtPeriod()+'</div>' +
+    '<div style="font-size:10px;color:#444;margin-bottom:2px">Period: '+month.range+'</div>' +
     '<table style="margin-top:12px">' +
       '<thead><tr>' +
         '<th style="width:13%;white-space:nowrap;font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Trade date</th>' +
@@ -1217,7 +1332,7 @@ function buildFiatStatementPdf(acct){
 }
 
 function buildBitcoinStatementPdf(d){
-  const infoLeft = 'Mr. Tommy Bellingham<br>740 Park Avenue<br>New York, NY 10021<br>United States';
+  const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
   const infoRight = '<strong>Bitcoin Wallet</strong><br>Address: '+esc(BC_ADDR)+'<br>Network: Bitcoin';
   const titleRight = 'Created on:<br>'+pdfDateStr();
   const rows = d.items.map(function(i){
@@ -1259,7 +1374,7 @@ function downloadStatementPDF(){
   } else {
     const acct = ACCTS.find(function(a){ return a.key===key; });
     if(!acct) return;
-    openPrintWindow(buildFiatStatementPdf(acct));
+    openPrintWindow(buildFiatStatementPdf(acct, STMT_MONTH));
   }
 }
 
@@ -1322,7 +1437,7 @@ document.addEventListener('click', function(ev){
     case 'acct-tab': ACCT_MODAL.tab=id; renderAccountModal(); break;
     case 'acct-action': handleAcctAction(id); break;
     case 'acct-export': downloadAccountCSV(); break;
-    case 'acct-statement': openStatement(id); break;
+    case 'acct-statement': openStatement(id, parseMonth(t.getAttribute('data-month'))); break;
     case 'acct-request': ACCT_MODAL.request=true; renderAccountModal(); break;
     case 'acct-request-cancel': ACCT_MODAL.request=false; renderAccountModal(); break;
     case 'restricted-tx': toast('Transactions unavailable - account is restricted pending IRS inquiry.'); break;
@@ -1357,8 +1472,8 @@ const PORTFOLIO = [
   { sym:"AAPL", name:"Apple Inc.", qty:1250000, cost:96, src:"twelve", unit:"shares" },
   { sym:"QQQ",  name:"Invesco QQQ Trust", qty:650000, cost:281, src:"twelve", unit:"shares" }
 ];
-// Other assets beyond the listed liquid portfolio: brokerage cash & fixed income ($353M) + checking ($2.34M) + savings ($82.5M) + private & real assets ($170M)
-const OTHER_ASSETS = 607840000;
+// Cash and bank deposits outside the market-priced portfolio: brokerage ($765.8M) + checking ($2.34M) + savings ($57.75M)
+const OTHER_ASSETS = 825890000;
 const MARKET_SYMBOLS = [
   { sym:"BTC", name:"Bitcoin", src:"gecko", id:"bitcoin" },
   { sym:"ETH", name:"Ethereum", src:"gecko", id:"ethereum" },
