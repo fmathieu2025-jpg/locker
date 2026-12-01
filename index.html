@@ -698,7 +698,7 @@ function stmtBtc(sats){ const b=sats/1e8; return (b<0?'-':'') + Math.abs(b).toLo
 function stmtChrome(inner){
   return `<div class="modal-overlay overlay-statement"><div class="modal" style="width:860px;max-width:96vw;max-height:92vh;overflow:auto;padding:0">
     ${inner}
-    <div style="padding:0 42px 34px;display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-outline" data-action="close-statement">Close</button><button class="btn btn-primary" onclick="window.print()">Print</button></div>
+    <div style="padding:0 42px 34px;display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-outline" data-action="close-statement">Close</button><button class="btn btn-primary" onclick="downloadStatementPDF()">Download PDF</button></div>
   </div></div>`;
 }
 function stmtHeader(acct, rightExtra){
@@ -762,6 +762,7 @@ function renderFiatStatement(acct){
 }
 
 function openStatement(key){
+  STMT_KEY = key;
   if(key==='bitcoin'){ renderBitcoinStatement(); return; }
   const acct = ACCTS.find(a=>a.key===key);
   if(!acct) return;
@@ -1126,6 +1127,141 @@ document.addEventListener('click', function(ev){
   if(t && t.classList && t.classList.contains('overlay-account')){ closeModal(); }
   else if(t && t.classList && t.classList.contains('overlay-statement')){ closeStatement(); }
 });
+
+
+
+/* ============ STATEMENT PDF EXPORT ============ */
+let STMT_KEY = null;
+function pdfUsd(n){ return (n<0?'\u2212':'') + '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pdfDateStr(){ return new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
+function stmtShellCSS(){
+  return '@page { size: A4; margin: 18mm 16mm; }' +
+    '* { box-sizing:border-box; margin:0; padding:0; }' +
+    'body { font-family:-apple-system, "Segoe UI", Arial, Helvetica, sans-serif; color:#111; font-size:11px; line-height:1.5; -webkit-print-color-adjust:exact; print-color-adjust:exact; }' +
+    'table { width:100%; border-collapse:collapse; }';
+}
+function pdfBankHeader(){
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px">' +
+    '<img src="'+UBS_LOGO+'" style="height:34px" alt="UBS">' +
+    '<div style="text-align:right;font-size:10px;line-height:1.55">' +
+      '<div><strong>UBS Financial Services Inc.</strong></div>' +
+      '<div>1285 Avenue of the Americas</div>' +
+      '<div>New York, NY 10019</div>' +
+      '<div>www.ubs.com/us</div>' +
+      '<div>For enquiries: +1-800-762-1000</div>' +
+    '</div></div>';
+}
+function pdfInfoBlocks(leftHtml, rightHtml){
+  return '<div style="display:flex;justify-content:space-between;gap:40px;margin-bottom:24px">' +
+    '<div style="font-size:10px;line-height:1.55">'+leftHtml+'</div>' +
+    '<div style="font-size:10px;line-height:1.55;text-align:right">'+rightHtml+'</div>' +
+  '</div>';
+}
+function pdfTitle(title, right){
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px">' +
+    '<div style="font-size:27px;font-weight:300;letter-spacing:.02em">'+title+'</div>' +
+    '<div style="font-size:10px;text-align:right;line-height:1.5">'+right+'</div>' +
+  '</div>';
+}
+function pdfSummaryFooter(open, debits, credits, close){
+  return '<div style="margin-top:18px;padding-top:10px;border-top:2px solid #333;display:flex;justify-content:flex-end">' +
+    '<div style="text-align:right;font-size:10px;line-height:1.9">' +
+      '<div>Opening balance &nbsp;&nbsp; '+pdfUsd(open)+'</div>' +
+      '<div>Total debit &nbsp;&nbsp; '+pdfUsd(debits)+'</div>' +
+      '<div>Total credit &nbsp;&nbsp; '+pdfUsd(credits)+'</div>' +
+      '<div style="font-size:12px;font-weight:700;padding-top:4px;border-top:1px solid #333;margin-top:4px">Closing balance &nbsp;&nbsp; '+pdfUsd(close)+'</div>' +
+    '</div></div>';
+}
+
+function buildFiatStatementPdf(acct){
+  const txs = (STMT_FIAT[acct.key]||[]).slice().reverse();
+  let credits=0, debits=0;
+  txs.forEach(function(t){ if(t.dir>0) credits+=t.amt; else debits+=t.amt; });
+  const close = acct.bal, open = close - credits + debits;
+  let run = open;
+  const bodyRows = txs.map(function(t){
+    run += t.dir*t.amt;
+    const debit = t.dir<0 ? pdfUsd(t.amt) : '';
+    const credit = t.dir>0 ? pdfUsd(t.amt) : '';
+    return '<tr><td style="border-bottom:1px solid #d9d9d9;white-space:nowrap;padding:6px">'+t.d+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;padding:6px">'+esc(t.desc)+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+debit+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+credit+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+pdfUsd(run)+'</td></tr>';
+  }).join('');
+
+  const infoLeft = 'Mr. Tommy Bellingham<br>740 Park Avenue<br>New York, NY 10021<br>United States';
+  const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(acct.num)+'<br>Currency: USD';
+  const titleRight = 'Created on:<br>'+pdfDateStr();
+
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Account Statement - '+esc(acct.name)+'</title><style>'+stmtShellCSS()+'</style></head><body>' +
+    pdfBankHeader() +
+    pdfInfoBlocks(infoLeft, infoRight) +
+    pdfTitle('Account Statement', titleRight) +
+    '<div style="font-size:10px;color:#444;margin-bottom:2px">Period: '+stmtPeriod()+'</div>' +
+    '<table style="margin-top:12px">' +
+      '<thead><tr>' +
+        '<th style="width:13%;white-space:nowrap;font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Trade date</th>' +
+        '<th style="width:47%;font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Description</th>' +
+        '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Debit</th>' +
+        '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Credit</th>' +
+        '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Balance<br><span style="font-weight:400;color:#666">Valued in USD</span></th>' +
+      '</tr></thead>' +
+      '<tbody>' +
+        '<tr><td style="border-bottom:1px solid #999;padding:8px 6px"><strong>Closing balance</strong></td><td style="border-bottom:1px solid #999"></td><td style="border-bottom:1px solid #999"></td><td style="border-bottom:1px solid #999"></td><td style="border-bottom:1px solid #999;text-align:right;font-weight:700;white-space:nowrap">'+pdfUsd(close)+'</td></tr>' +
+        bodyRows +
+      '</tbody>' +
+    '</table>' +
+    pdfSummaryFooter(open, debits, credits, close) +
+  '</body></html>';
+}
+
+function buildBitcoinStatementPdf(d){
+  const infoLeft = 'Mr. Tommy Bellingham<br>740 Park Avenue<br>New York, NY 10021<br>United States';
+  const infoRight = '<strong>Bitcoin Wallet</strong><br>Address: '+esc(BC_ADDR)+'<br>Network: Bitcoin';
+  const titleRight = 'Created on:<br>'+pdfDateStr();
+  const rows = d.items.map(function(i){
+    const sign = i.type==='Received' ? '+' : '\u2212';
+    return '<tr><td style="border-bottom:1px solid #d9d9d9;white-space:nowrap;padding:6px">'+i.date+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;padding:6px">'+esc(i.type)+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;font-family:monospace;font-size:9px;padding:6px">'+esc(i.txid)+'</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+sign+(i.sats/1e8).toLocaleString('en-US',{maximumFractionDigits:8})+' BTC</td>' +
+      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+fmtMoney(i.usd)+'</td></tr>';
+  }).join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bitcoin Wallet Statement</title><style>'+stmtShellCSS()+'</style></head><body>' +
+    pdfBankHeader() +
+    pdfInfoBlocks(infoLeft, infoRight) +
+    pdfTitle('Bitcoin Wallet Statement', titleRight) +
+    '<div style="font-size:10px;color:#444;margin-bottom:6px">On-chain balance: <strong>'+d.total+' BTC</strong> ('+fmtMoney(d.totalBtc*d.price)+')</div>' +
+    '<table style="margin-top:12px"><thead><tr>' +
+      '<th style="white-space:nowrap;font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Transaction date</th>' +
+      '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Type</th>' +
+      '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Transaction ID</th>' +
+      '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right">Amount (BTC)</th>' +
+      '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right">Approx value</th>' +
+    '</tr></thead><tbody>' + (rows || '<tr><td colspan="5" style="padding:6px">No transactions.</td></tr>') + '</tbody></table>' +
+    '<div style="font-size:9px;color:#666;margin-top:16px;line-height:1.5">Balances and activity are sourced from the public Bitcoin blockchain for address '+esc(BC_ADDR)+'. This document is informational and not a genuine UBS statement.</div>' +
+  '</body></html>';
+}
+
+function openPrintWindow(html){
+  const w = window.open('', '_blank');
+  if(!w){ toast('Please allow pop-ups to download the PDF.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  setTimeout(function(){ w.focus(); w.print(); }, 350);
+}
+function downloadStatementPDF(){
+  const key = STMT_KEY;
+  if(!key) return;
+  if(key === 'bitcoin'){
+    fetchBitcoinData().then(function(d){ openPrintWindow(buildBitcoinStatementPdf(d)); })
+      .catch(function(){ toast('Could not retrieve blockchain data for the PDF.'); });
+  } else {
+    const acct = ACCTS.find(function(a){ return a.key===key; });
+    if(!acct) return;
+    openPrintWindow(buildFiatStatementPdf(acct));
+  }
+}
 
 
 /* ============ FOOTER ============ */
