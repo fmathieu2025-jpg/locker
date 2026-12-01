@@ -618,7 +618,7 @@ const BC_LOGO = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="tr
 let bcLoading = false;
 function blockchainCard(){
   const short = BC_ADDR.slice(0,6) + '\u2026' + BC_ADDR.slice(-4);
-  return `<div class="card clickable" data-action="statement" data-id="bitcoin" style="cursor:pointer"><div class="body"><span class="badge" style="background:#0B0C0E;color:#fff;display:inline-flex;align-items:center;gap:7px">${BC_LOGO}BlockChain</span><h3 style="margin-top:10px">Bitcoin Wallet</h3><div class="muted" style="font-size:12px;margin-top:2px">${short}</div><div id="bc-balance" style="margin-top:12px;min-height:52px"><div style="font-family:var(--fh);font-size:22px">\u2026</div></div></div></div>`;
+  return `<div class="card clickable" data-action="account" data-id="bitcoin" style="cursor:pointer"><div class="body"><span class="badge" style="background:#0B0C0E;color:#fff;display:inline-flex;align-items:center;gap:7px">${BC_LOGO}BlockChain</span><h3 style="margin-top:10px">Bitcoin Wallet</h3><div class="muted" style="font-size:12px;margin-top:2px">${short}</div><div id="bc-balance" style="margin-top:12px;min-height:52px"><div style="font-family:var(--fh);font-size:22px">\u2026</div></div></div></div>`;
 }
 const MESSAGES = [
   { subject:"Your quarterly statement is ready", preview:"Your Q4 2026 portfolio statement is now available to review.", time:"2h" },
@@ -660,7 +660,7 @@ const EBANK_CONTENT = {
     <div class="section-card" style="margin-top:16px;background:var(--obsidian);color:#fff;border:none"><div class="row" style="border:none;padding:0"><div><div style="font-size:13px;color:#B5BBC2">Total net worth</div><div id="networth-value" style="font-family:var(--fh);font-size:40px;margin-top:4px">$4,540,000,000</div><div style="font-size:13px;color:#6fbf8a;margin-top:6px">+9.8% this quarter</div></div><div style="text-align:right;color:#B5BBC2;font-size:13px">As of ${new Date().toLocaleDateString('en-US')}</div></div></div>
     <div class="section-card" style="margin-top:16px;background:#fff7f4;border:1px solid #e0b45c;border-left:4px solid #E60000"><div style="display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div style="font-weight:700;color:#b00000;font-size:15px">Account Restricted &mdash; Pending IRS Inquiry</div><div style="font-size:13px;color:#5a6169;margin-top:6px;line-height:1.55">Transactions are temporarily unavailable while your accounts are under review. You can still sign in to view your balances. Please contact support for more information.</div></div><button class="btn btn-primary" data-action="open-support" style="flex-shrink:0">Support</button></div></div>
     <h2 class="h" style="margin-top:28px">Accounts</h2>
-    <div class="grid4" style="margin-top:16px">${ACCTS.map(a=>`<div class="card" data-action="statement" data-id="${a.key}" style="cursor:pointer"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div></div>`).join('')}${blockchainCard()}</div>
+    <div class="grid4" style="margin-top:16px">${ACCTS.map(a=>`<div class="card" data-action="account" data-id="${a.key}" style="cursor:pointer"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div></div>`).join('')}${blockchainCard()}</div>
     <h2 class="h" style="margin-top:28px">Investments</h2>
     <div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:13px">Total portfolio value</span><strong id="portfolio-value" style="font-family:var(--fh);font-size:20px">—</strong></div><div id="portfolio-list"></div></div>
     <div class="ebank-grid" style="margin-top:28px"><div>
@@ -674,7 +674,7 @@ const EBANK_CONTENT = {
       <h2 class="h" style="margin-top:28px">Investment insights</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${INSIGHTS.slice(0,3).map(i=>`<a href="#/insights/${i.id}" style="display:block;padding:14px 20px;border-bottom:1px solid var(--border)"><strong style="font-size:14px">${esc(i.title)}</strong><div class="muted" style="font-size:12px;margin-top:4px">${CATEGORY_LABELS[i.category]} \u00b7 ${i.read_minutes} min read</div></a>`).join('')}</div>
     </div></div>`;
   },
-  accounts(){ return `<h1 style="font-family:var(--fh);font-size:26px">Accounts</h1><p style="color:var(--muted);margin-top:6px">Review your balances, holdings and linked outside accounts.</p><div class="grid4" style="margin-top:20px">${ACCTS.map(a=>`<div class="card"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'\u2022\u2022\u2022\u2022\u2022\u2022'}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-outline btn-sm" data-action="toast" data-msg="Holdings view (demo)">Holdings</button><button class="btn btn-outline btn-sm" data-action="toast" data-msg="Activity view (demo)">Activity</button></div></div></div>`).join('')}</div><div class="section-card" style="margin-top:24px"><h3>My Total Picture</h3><p class="summary" style="margin-top:8px">See all your accounts \u2014 inside and outside UBS \u2014 in one place.</p><button class="btn btn-primary" style="margin-top:16px" data-action="toast" data-msg="Link outside accounts (demo)">Link outside accounts</button></div>`; },
+  accounts(){ return `<h1 style="font-family:var(--fh);font-size:26px">Accounts</h1><p style="color:var(--muted);margin-top:6px">Review your balances, holdings and linked outside accounts.</p><div class="grid4" style="margin-top:20px">${ACCTS.map(a=>`<div class="card" data-action="account" data-id="${a.key}" style="cursor:pointer"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'\u2022\u2022\u2022\u2022\u2022\u2022'}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-outline btn-sm" data-action="account" data-id="${a.key}">Holdings</button><button class="btn btn-outline btn-sm" data-action="account" data-id="${a.key}" data-tab="activity">Activity</button></div></div></div>`).join('')}</div><div class="section-card" style="margin-top:24px"><h3>My Total Picture</h3><p class="summary" style="margin-top:8px">See all your accounts \u2014 inside and outside UBS \u2014 in one place.</p><button class="btn btn-primary" style="margin-top:16px" data-action="toast" data-msg="Link outside accounts (demo)">Link outside accounts</button></div>`; },
   activity(){ const q=state.tx.q.toLowerCase(); let rows=TXS.filter(t=>!q||t.desc.toLowerCase().includes(q)); rows=rows.slice().sort((a,b)=>state.tx.sort==='desc'?b.d.localeCompare(a.d):a.d.localeCompare(b.d)); return `<h1 style="font-family:var(--fh);font-size:26px">Activity</h1><p style="color:var(--muted);margin-top:6px">Cash and securities activity across your accounts.</p><div class="toolbar"><form class="searchbar" style="margin:0;max-width:300px"><input class="input" name="txq" placeholder="Search activity\u2026" value="${esc(state.tx.q)}"><button class="btn btn-outline" type="submit">Search</button></form><button class="btn btn-outline" data-action="sort">Newest first</button></div><div class="section-card" style="margin-top:8px;padding:16px;overflow-x:auto"><table class="tx"><tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>${rows.map(t=>`<tr><td>${t.d}</td><td>${esc(t.desc)}${t.pending?' <span class="pending-badge">Pending</span>':''}</td><td class="num">${t.debit!=null?usd(t.debit):''}</td><td class="num">${t.credit!=null?usd(t.credit):''}</td><td class="num">${usd(t.balance)}</td></tr>`).join('')}</table></div>`; },
   documents(){ return `<h1 style="font-family:var(--fh);font-size:26px">Documents</h1><p style="color:var(--muted);margin-top:6px">Statements, tax documents, portfolio reports and forms.</p><div class="grid3" style="margin-top:20px">${[["Statements and documents","Account statements, confirms and tax documents."],["Portfolio reports","Performance and holdings reports."],["Forms","Account maintenance and authorization forms."],["Secure mailbox","Messages and alerts from UBS."]].map(d=>`<div class="card"><div class="body"><h3>${d[0]}</h3><p class="summary" style="margin-top:6px">${d[1]}</p><a class="link-red" style="display:inline-block;margin-top:12px;font-size:13px" href="#" data-action="toast" data-msg="Open ${d[0]} (demo)">Open</a></div></div>`).join('')}</div>`; },
   banking(){ return `<h1 style="font-family:var(--fh);font-size:26px">Banking &amp; Cards</h1><p style="color:var(--muted);margin-top:6px">Transfers, payments and card management.</p><div class="grid3" style="margin-top:20px">${[["Electronic Funds Transfer (EFT)","Transfer funds between UBS accounts and external institutions."],["Bill pay","Pay rent, utilities and bills."],["Send with Zelle","Send and receive money securely."],["Mobile check deposit","Deposit a check with the UBS app."],["Wire instructions","Incoming federal funds transfer."]].map(b=>`<div class="card"><div class="body"><h3>${b[0]}</h3><p class="summary" style="margin-top:6px">${b[1]}</p><button class="btn btn-primary btn-sm" style="margin-top:12px;align-self:flex-start" data-action="toast" data-msg="${b[0]} (demo)">Get started</button></div></div>`).join('')}</div>`; },
@@ -696,9 +696,9 @@ function stmtUSD(n){ return (n<0?'-':'') + '$' + Math.abs(n).toLocaleString('en-
 function stmtBtc(sats){ const b=sats/1e8; return (b<0?'-':'') + Math.abs(b).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}) + ' BTC'; }
 
 function stmtChrome(inner){
-  return `<div class="modal-overlay" data-action="close-statement"><div class="modal" style="width:860px;max-width:96vw;max-height:92vh;overflow:auto;padding:0" onclick="event.stopPropagation()">
+  return `<div class="modal-overlay overlay-statement"><div class="modal" style="width:860px;max-width:96vw;max-height:92vh;overflow:auto;padding:0">
     ${inner}
-    <div style="padding:0 42px 34px;display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-outline" onclick="document.getElementById('modal-root').innerHTML=''">Close</button><button class="btn btn-primary" onclick="window.print()">Print</button></div>
+    <div style="padding:0 42px 34px;display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-outline" data-action="close-statement">Close</button><button class="btn btn-primary" onclick="window.print()">Print</button></div>
   </div></div>`;
 }
 function stmtHeader(acct, rightExtra){
@@ -817,6 +817,317 @@ async function renderBitcoinStatement(){
 }
 
 
+
+/* ============ ACCOUNT DETAIL ============ */
+const ACCT_TXS = {
+  checking:[
+    { d:"11/27/2026", desc:"Wire transfer in, salary draw", ref:"WIR-5521", debit:null, credit:125000.00, balance:2340000.00, pending:false },
+    { d:"11/24/2026", desc:"Credit card payment, UBS Visa Infinite", ref:"CC-9001", debit:84250.00, credit:null, balance:2215000.00, pending:false },
+    { d:"11/20/2026", desc:"Property management, Park Avenue residence", ref:"PM-4471", debit:32000.00, credit:null, balance:2299250.00, pending:false },
+    { d:"11/15/2026", desc:"Transfer from savings account", ref:"XFR-1180", debit:null, credit:200000.00, balance:2331250.00, pending:false },
+    { d:"11/03/2026", desc:"Charitable contribution", ref:"CH-3302", debit:100000.00, credit:null, balance:2131250.00, pending:false },
+    { d:"10/28/2026", desc:"Mobile check deposit", ref:"DP-0102", debit:null, credit:45000.00, balance:2231250.00, pending:true }
+  ],
+  savings:[
+    { d:"11/28/2026", desc:"Monthly interest credited", ref:"INT-0091", debit:null, credit:14230.00, balance:82500000.00, pending:false },
+    { d:"11/15/2026", desc:"Transfer to checking account", ref:"XFR-1180", debit:200000.00, credit:null, balance:82485770.00, pending:false },
+    { d:"10/31/2026", desc:"Monthly interest credited", ref:"INT-0090", debit:null, credit:14150.00, balance:82685770.00, pending:false },
+    { d:"10/15/2026", desc:"Transfer to checking account", ref:"XFR-1170", debit:200000.00, credit:null, balance:82671620.00, pending:false }
+  ]
+};
+
+let ACCT_MODAL = { key:null, tab:'overview', request:false };
+let BC_TXS_CACHE = [];
+
+function acctMoney(n){ return state.showBalances ? usd(n) : '\u2022\u2022\u2022\u2022\u2022\u2022'; }
+function openAccount(key, tab){ ACCT_MODAL = { key:key, tab:tab||'overview', request:false }; renderAccountModal(); }
+function closeModal(){ ACCT_MODAL.key = null; $('#modal-root').innerHTML=''; }
+function closeStatement(){ $('#modal-root').innerHTML=''; if(ACCT_MODAL.key) renderAccountModal(); }
+
+function acctTabs(active){
+  const tabs = [['overview','Overview'],['activity','Activity'],['statements','Statements']];
+  return '<div style="display:flex;gap:2px;border-bottom:1px solid var(--border);padding:0 28px">' +
+    tabs.map(t=>'<button data-action="acct-tab" data-id="'+t[0]+'" style="padding:13px 16px;font-size:14px;font-weight:600;border:none;background:none;cursor:pointer;font-family:var(--fb);color:'+(t[0]===active?'var(--obsidian)':'var(--muted)')+';border-bottom:2px solid '+(t[0]===active?'var(--red)':'transparent')+'">'+t[1]+'</button>').join('') +
+  '</div>';
+}
+
+function acctTxRow(t){
+  const debit = t.debit!=null ? '<span style="color:var(--red)">\u2212' + usd(t.debit) + '</span>' : '';
+  const credit = t.credit!=null ? '<span style="color:var(--green)">+' + usd(t.credit) + '</span>' : '';
+  const bal = state.showBalances ? usd(t.balance) : '\u2022\u2022\u2022\u2022\u2022\u2022';
+  const pend = t.pending ? '<span class="pending-badge" style="margin-left:6px">Pending</span>' : '';
+  return '<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+t.d+'</td>' +
+    '<td style="padding:9px 12px;border-bottom:1px solid var(--border)">'+esc(t.desc)+pend+'</td>' +
+    '<td style="padding:9px 12px;border-bottom:1px solid var(--border);color:var(--silver);white-space:nowrap;font-family:var(--fm);font-size:12px">'+esc(t.ref||'')+'</td>' +
+    '<td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap">'+debit+'</td>' +
+    '<td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap">'+credit+'</td>' +
+    '<td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap">'+bal+'</td></tr>';
+}
+function acctTxTable(txs){
+  return '<div style="overflow-x:auto"><table class="tx" style="width:100%">' +
+    '<thead><tr><th>Date</th><th>Description</th><th>Reference</th><th style="text-align:right">Debit</th><th style="text-align:right">Credit</th><th style="text-align:right">Balance</th></tr></thead>' +
+    '<tbody>' + (txs.length ? txs.map(acctTxRow).join('') : '<tr><td colspan="6" style="padding:16px;color:var(--muted)">No activity found.</td></tr>') + '</tbody>' +
+  '</table></div>';
+}
+
+function acctActionRow(){
+  return '<div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">' +
+    '<button class="btn btn-primary btn-sm" data-action="acct-action" data-id="statement">Download statement</button>' +
+    '<button class="btn btn-outline btn-sm" data-action="acct-export">Export activity</button>' +
+    '<button class="btn btn-outline btn-sm" data-action="acct-action" data-id="transfer">Transfer money</button>' +
+  '</div>';
+}
+
+function acctOverviewBody(a, txs){
+  const stats = [
+    ['Available balance', acctMoney(a.bal)],
+    ['Account type', esc(a.type)],
+    ['Currency', 'USD'],
+    ['Number of holdings', a.key==='brokerage' ? '5 positions' : (a.key==='savings' ? '1 deposit' : 'Cash account')]
+  ];
+  return '<div style="padding:20px 28px 28px">' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">' +
+      stats.map(x=>'<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">'+x[0]+'</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+x[1]+'</div></div>').join('') +
+    '</div>' +
+    '<h3 style="margin:22px 0 10px;font-family:var(--fh);font-size:16px">Account details</h3>' +
+    '<div class="kv">' +
+      '<b>Account number</b><span>'+esc(a.num)+'</span>' +
+      '<b>Account type</b><span>'+esc(a.type)+'</span>' +
+      '<b>Currency</b><span>USD</span>' +
+      '<b>Routing number (ABA)</b><span>026-009-593</span>' +
+      '<b>Opened</b><span>March 14, 2011</span>' +
+      '<b>Relationship banker</b><span>James Donahue</span>' +
+    '</div>' +
+    '<h3 style="margin:22px 0 10px;font-family:var(--fh);font-size:16px">Recent activity</h3>' +
+    acctTxTable(txs.slice(0,3)) +
+  '</div>';
+}
+
+function acctActivityBody(a, txs){
+  return '<div style="padding:20px 28px 28px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">' +
+      '<div style="color:var(--muted);font-size:13px">'+txs.length+' transaction(s) this period</div>' +
+      '<button class="btn btn-outline btn-sm" data-action="acct-export">Export CSV</button>' +
+    '</div>' +
+    acctTxTable(txs) +
+  '</div>';
+}
+
+function monthList(n){
+  const out=[]; const now=new Date();
+  for(let i=0;i<n;i++){
+    const d=new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const label = d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const start = d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const end = new Date(d.getFullYear(), d.getMonth()+1, 0).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    out.push({label:label, range: start+' - '+end});
+  }
+  return out;
+}
+
+function acctStatementsBody(a){
+  if(ACCT_MODAL.request) return requestForm();
+  const months = monthList(12);
+  return '<div style="padding:20px 28px 28px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">' +
+      '<h3 style="font-family:var(--fh);font-size:16px;margin:0">Account statements</h3>' +
+      '<button class="btn btn-primary btn-sm" data-action="acct-request">Request a statement</button>' +
+    '</div>' +
+    '<div style="border:1px solid var(--border)">' +
+      months.map(m=>'<div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border)"><div style="flex:1"><strong style="font-size:14px">'+m.label+'</strong><div class="muted" style="font-size:12px;margin-top:1px">'+m.range+'</div></div><button class="btn btn-outline btn-sm" data-action="acct-statement" data-id="'+a.key+'">View / download</button></div>').join('') +
+    '</div>' +
+  '</div>';
+}
+
+function requestForm(){
+  return '<div style="padding:20px 28px 28px">' +
+    '<h3 style="font-family:var(--fh);font-size:18px;margin-bottom:6px">Request a statement</h3>' +
+    '<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Select a period and we will deliver the statement to your email on file.</p>' +
+    '<form data-acct-request>' +
+      '<label style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">Statement period</label>' +
+      '<select class="input" style="margin-bottom:14px">'+monthList(6).map(m=>'<option>'+m.label+'</option>').join('')+'</select>' +
+      '<label style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">Deliver to</label>' +
+      '<input class="input" value="tommy.bellingham@ubs-client.com" readonly>' +
+      '<div style="display:flex;gap:8px;margin-top:18px"><button type="submit" class="btn btn-primary">Submit request</button><button type="button" class="btn btn-outline" data-action="acct-request-cancel">Cancel</button></div>' +
+    '</form>' +
+  '</div>';
+}
+
+function renderFiatAccount(a, txs){
+  const tab = ACCT_MODAL.tab || 'overview';
+  const header =
+    '<div style="background:var(--obsidian);color:#fff;padding:26px 28px 20px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">' +
+        '<div>' +
+          '<div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9aa1a9">'+esc(a.type)+' account</div>' +
+          '<h2 style="font-family:var(--fh);font-size:24px;margin-top:6px">'+esc(a.name)+'</h2>' +
+          '<div style="font-size:13px;color:#9aa1a9;margin-top:4px;font-family:var(--fm)">'+esc(a.num)+'</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:12px;color:#9aa1a9">Current balance</div>' +
+          '<div style="font-family:var(--fh);font-size:30px;margin-top:4px">'+acctMoney(a.bal)+'</div>' +
+        '</div>' +
+      '</div>' +
+      acctActionRow() +
+    '</div>';
+
+  let body;
+  if(tab==='activity') body = acctActivityBody(a, txs);
+  else if(tab==='statements') body = acctStatementsBody(a);
+  else body = acctOverviewBody(a, txs);
+
+  $('#modal-root').innerHTML =
+    '<div class="modal-overlay overlay-account"><div class="modal" style="width:860px;max-width:96vw;max-height:90vh;overflow:auto;padding:0">' +
+      header + acctTabs(tab) + body +
+      '<div style="padding:14px 28px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end"><button class="btn btn-outline" data-action="close-modal">Close</button></div>' +
+    '</div></div>';
+}
+
+function renderAccountModal(){
+  const key = ACCT_MODAL.key;
+  if(!key) return;
+  if(key==='bitcoin'){ renderBitcoinAccount(); return; }
+  const a = ACCTS.find(x=>x.key===key);
+  if(!a) return;
+  renderFiatAccount(a, ACCT_TXS[key] || TXS);
+}
+
+function handleAcctAction(id){
+  if(id==='statement'){ openStatement(ACCT_MODAL.key); }
+  else if(id==='transfer'){ toast('Transfers are unavailable while your account is under review. Please contact your relationship banker, James Donahue.'); }
+}
+
+function downloadAccountCSV(){
+  const key = ACCT_MODAL.key;
+  let txs = key==='bitcoin' ? BC_TXS_CACHE : (ACCT_TXS[key] || TXS);
+  let head, rows, filename;
+  if(key==='bitcoin'){
+    head = 'Date,Type,Transaction ID,Amount (BTC),Approx value (USD)';
+    rows = txs.map(t=>[t.date, t.type, t.txid, t.sats/1e8, t.usd.toFixed(2)].join(','));
+    filename = 'bitcoin-activity.csv';
+  } else {
+    head = 'Date,Description,Reference,Debit,Credit,Balance';
+    rows = txs.map(t=>[t.d, '"'+String(t.desc).replace(/"/g,'""')+'"', t.ref||'', t.debit==null?'':t.debit, t.credit==null?'':t.credit, t.balance==null?'':t.balance].join(','));
+    filename = key + '-activity.csv';
+  }
+  const csv = [head, ...rows].join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href);
+  toast('Activity exported as CSV');
+}
+
+/* Bitcoin account */
+function renderBitcoinAccount(){
+  const tab = ACCT_MODAL.tab || 'overview';
+  const header =
+    '<div style="background:var(--obsidian);color:#fff;padding:26px 28px 20px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">' +
+        '<div>' +
+          '<div style="display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9aa1a9">'+BC_LOGO+'<span>Blockchain wallet</span></div>' +
+          '<h2 style="font-family:var(--fh);font-size:24px;margin-top:6px">Bitcoin Wallet</h2>' +
+          '<div style="font-size:13px;color:#9aa1a9;margin-top:4px;font-family:var(--fm)">'+BC_ADDR.slice(0,8)+'\u2026'+BC_ADDR.slice(-6)+'</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:12px;color:#9aa1a9">Live on-chain balance</div>' +
+          '<div id="bc-acct-balance" style="font-family:var(--fh);font-size:30px;margin-top:4px">Loading\u2026</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary btn-sm" data-action="acct-action" data-id="statement">Download statement</button>' +
+        '<button class="btn btn-outline btn-sm" data-action="acct-export">Export activity</button>' +
+        '<a class="btn btn-outline btn-sm" href="'+BC_EXPLORER+'" target="_blank" rel="noopener noreferrer">View on explorer</a>' +
+      '</div>' +
+    '</div>';
+
+  $('#modal-root').innerHTML =
+    '<div class="modal-overlay overlay-account"><div class="modal" style="width:860px;max-width:96vw;max-height:90vh;overflow:auto;padding:0">' +
+      header + acctTabs(tab) +
+      '<div id="bc-acct-body" style="padding:40px 28px;text-align:center;color:var(--muted)">Retrieving live blockchain data\u2026</div>' +
+      '<div style="padding:14px 28px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end"><button class="btn btn-outline" data-action="close-modal">Close</button></div>' +
+    '</div></div>';
+
+  fetchBitcoinData().then(function(d){
+    if(ACCT_MODAL.key!=='bitcoin') return;
+    const bal = document.getElementById('bc-acct-balance');
+    if(bal) bal.textContent = d.total + ' BTC';
+    renderBitcoinAccountBody(d);
+  }).catch(function(){
+    const el = document.getElementById('bc-acct-body');
+    if(el) el.innerHTML = '<div style="color:var(--muted)">Could not reach the live blockchain feed. <a class="link-red" href="'+BC_EXPLORER+'" target="_blank" rel="noopener noreferrer">View on blockchain.com</a></div>';
+  });
+}
+
+async function fetchBitcoinData(){
+  const [addrRes, txsRes, priceRes] = await Promise.all([
+    fetch('https://blockstream.info/api/address/' + BC_ADDR),
+    fetch('https://blockstream.info/api/address/' + BC_ADDR + '/txs'),
+    fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot')
+  ]);
+  if(!addrRes.ok || !txsRes.ok || !priceRes.ok) throw new Error('fetch failed');
+  const addr = await addrRes.json();
+  const txsRaw = await txsRes.json();
+  const price = parseFloat((await priceRes.json()).data.amount);
+  const totalSats = (addr.chain_stats.funded_txo_sum||0) - (addr.chain_stats.spent_txo_sum||0);
+  const items = (txsRaw||[]).map(function(tx){
+    let recv=0, sent=0;
+    (tx.vout||[]).forEach(function(o){ if(o.scriptpubkey_address===BC_ADDR) recv+=o.value; });
+    (tx.vin||[]).forEach(function(i){ if(i.prevout && i.prevout.scriptpubkey_address===BC_ADDR) sent+=i.prevout.value; });
+    const net = recv - sent;
+    const ts = (tx.status && tx.status.block_time) ? tx.status.block_time : 0;
+    return { ts:ts, date:(tx.status&&tx.status.block_time)?new Date(tx.status.block_time*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Pending', type:net>=0?'Received':'Sent', txid:tx.txid?tx.txid.slice(0,8)+'\u2026'+tx.txid.slice(-6):'', sats:Math.abs(net), usd:(Math.abs(net)/1e8)*price, net:net };
+  }).sort(function(a,b){ return b.ts - a.ts; });
+  BC_TXS_CACHE = items;
+  return { total:(totalSats/1e8).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}), totalBtc:totalSats/1e8, totalSats:totalSats, price:price, items:items };
+}
+
+function renderBitcoinAccountBody(d){
+  const el = document.getElementById('bc-acct-body');
+  if(!el) return;
+  const tab = ACCT_MODAL.tab || 'overview';
+  if(tab==='activity'){
+    const rows = d.items.map(function(i){
+      const cls = i.type==='Received' ? 'var(--green)' : 'var(--red)';
+      const sign = i.type==='Received' ? '+' : '\u2212';
+      return '<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+i.date+'</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)"><strong>'+i.type+'</strong></td><td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--fm);font-size:12px">'+esc(i.txid)+'</td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);color:'+cls+';white-space:nowrap">'+sign+(i.sats/1e8).toLocaleString('en-US',{maximumFractionDigits:8})+' BTC</td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+fmtMoney(i.usd)+'</td></tr>';
+    }).join('');
+    el.innerHTML = '<div style="padding:20px 28px"><div class="muted" style="font-size:13px;margin-bottom:12px">'+d.items.length+' recent on-chain transaction(s)</div><div style="overflow-x:auto"><table class="tx" style="width:100%"><thead><tr><th>Date</th><th>Type</th><th>Transaction ID</th><th style="text-align:right">Amount (BTC)</th><th style="text-align:right">Approx value</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="padding:16px;color:var(--muted)">No activity.</td></tr>')+'</tbody></table></div></div>';
+  }
+  else if(tab==='statements'){
+    el.innerHTML = '<div style="padding:20px 28px"><h3 style="font-family:var(--fh);font-size:16px;margin-bottom:14px">On-chain statements</h3><div style="border:1px solid var(--border)"><div style="display:flex;align-items:center;gap:12px;padding:14px 16px"><div style="flex:1"><strong style="font-size:14px">Bitcoin wallet statement</strong><div class="muted" style="font-size:12px;margin-top:2px">Generated live from the public blockchain</div></div><button class="btn btn-outline btn-sm" data-action="acct-statement" data-id="bitcoin">View / download</button></div></div><p style="color:var(--muted);font-size:13px;margin-top:12px">Balances and activity are pulled from the blockchain in real time, so this statement is always current.</p></div>';
+  }
+  else {
+    el.innerHTML =
+      '<div style="padding:20px 28px 28px">' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">' +
+          '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">On-chain balance</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+d.total+' BTC</div></div>' +
+          '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Approx USD value</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+fmtMoney(d.totalBtc*d.price)+'</div></div>' +
+          '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Incoming transactions</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+d.items.filter(function(i){return i.net>=0;}).length+'</div></div>' +
+          '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Outgoing transactions</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+d.items.filter(function(i){return i.net<0;}).length+'</div></div>' +
+        '</div>' +
+        '<h3 style="margin:22px 0 10px;font-family:var(--fh);font-size:16px">Wallet details</h3>' +
+        '<div class="kv">' +
+          '<b>Address</b><span style="word-break:break-all;font-family:var(--fm);font-size:13px">'+esc(BC_ADDR)+'</span>' +
+          '<b>Network</b><span>Bitcoin</span>' +
+          '<b>Currency</b><span>BTC / USD</span>' +
+          '<b>Data source</b><span>Public blockchain (Blockstream)</span>' +
+          '<b>Explorer</b><span><a class="link-red" href="'+BC_EXPLORER+'" target="_blank" rel="noopener noreferrer">blockchain.com</a></span>' +
+        '</div>' +
+        '<h3 style="margin:22px 0 10px;font-family:var(--fh);font-size:16px">Recent activity</h3>' +
+        '<div style="overflow-x:auto"><table class="tx" style="width:100%"><thead><tr><th>Date</th><th>Type</th><th>Amount (BTC)</th></tr></thead><tbody>' +
+          d.items.slice(0,3).map(function(i){ return '<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+i.date+'</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)"><strong>'+i.type+'</strong></td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:'+(i.type==='Received'?'var(--green)':'var(--red)')+'">'+(i.type==='Received'?'+':'\u2212')+(i.sats/1e8).toLocaleString('en-US',{maximumFractionDigits:8})+' BTC</td></tr>'; }).join('') +
+        '</tbody></table></div>' +
+      '</div>';
+  }
+}
+
+document.addEventListener('click', function(ev){
+  const t = ev.target;
+  if(t && t.classList && t.classList.contains('overlay-account')){ closeModal(); }
+  else if(t && t.classList && t.classList.contains('overlay-statement')){ closeStatement(); }
+});
+
+
 /* ============ FOOTER ============ */
 const FOOTER = () => `
 <footer class="site"><div class="footer-darkband"><div class="wrap inner">
@@ -869,7 +1180,15 @@ document.addEventListener('click', function(ev){
     case 'portal-help': toast('Forgot your login? Contact your UBS advisor.'); break;
     case 'open-support': openSupportChat(); break;
     case 'statement': openStatement(id); break;
-    case 'close-statement': $('#modal-root').innerHTML=''; break;
+    case 'close-statement': closeStatement(); break;
+    case 'close-modal': closeModal(); break;
+    case 'account': openAccount(id, t.getAttribute('data-tab')); break;
+    case 'acct-tab': ACCT_MODAL.tab=id; renderAccountModal(); break;
+    case 'acct-action': handleAcctAction(id); break;
+    case 'acct-export': downloadAccountCSV(); break;
+    case 'acct-statement': openStatement(id); break;
+    case 'acct-request': ACCT_MODAL.request=true; renderAccountModal(); break;
+    case 'acct-request-cancel': ACCT_MODAL.request=false; renderAccountModal(); break;
     case 'restricted-tx': toast('Transactions unavailable - account is restricted pending IRS inquiry.'); break;
     case 'toast': toast(msg||'Done'); break;
   }
@@ -883,6 +1202,7 @@ document.addEventListener('submit', function(ev){
   else if(f.getAttribute('data-portal')==='password'){ ev.preventDefault(); const pw=f.password.value||''; if(pw!==LOGIN_PASSWORD){ renderPortal('Incorrect password. Please try again.'); return; } PORTAL.step='2fa'; renderPortal(); }
   else if(f.getAttribute('data-portal')==='2fa'){ ev.preventDefault(); const code=(f.code.value||'').trim(); if(code!==TWOFA_CODE){ renderPortal('That code is incorrect. Please try again.'); return; } PORTAL.step='question'; renderPortal(); }
   else if(f.getAttribute('data-portal')==='question'){ ev.preventDefault(); const ans=(f.answer.value||'').trim(); if(ans.toLowerCase()!==SECURITY_ANSWER.toLowerCase()){ renderPortal('That answer is incorrect. Please try again.'); return; } state.signedIn=true; state.name=nameFromEmail(PORTAL.email); persist(); toast('Signed in'); go('#/ebanking/home'); }
+  else if(f.getAttribute('data-acct-request')){ ev.preventDefault(); ACCT_MODAL.request=false; renderAccountModal(); toast('Statement request received. A confirmation has been sent to your email on file.'); }
   else if(f.querySelector('[name="txq"]')){ ev.preventDefault(); state.tx.q=f.txq.value; render(); }
 });
 function signIn(f){ const mode=f.getAttribute('data-mode'); const name = mode==='signup'?(f.first.value+' '+f.last.value).trim():USER_NAME; state.signedIn=true; state.name=name||USER_NAME; persist(); toast(mode==='signup'?'Account created — welcome':'Signed in'); go('#/ebanking/home'); }
