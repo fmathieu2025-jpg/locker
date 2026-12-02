@@ -620,9 +620,9 @@ const MESSAGES = [
 
 /* ============ CLIENT & REGULATORY NOTICES ============ */
 const NOTICES = [
-  { id:"irs-summons", kind:"Regulator", title:"John Doe Summons — Updated US tax resident client list", date:"November 24, 2026", ref:"JDS-2026-1148", summary:"Formal request from the IRS to UBS for an updated list of active US tax resident account holders." },
-  { id:"tier-notice", kind:"Client communication", title:"Notice to US Tax Resident Clients", date:"November 27, 2026", ref:"UBS-WM-2026-0931", summary:"General communication informing US tax resident clients of the ongoing IRS inquiry." },
-  { id:"personal-notice", kind:"Account notice", title:"Notice of Account Review — US Tax Residency", date:"November 28, 2026", ref:"UBS-RM-2026-4107", summary:"Personal notice explaining your US tax residency review and temporary account restriction." }
+  { id:"irs-summons", kind:"Regulator", title:"John Doe Summons — Updated US tax resident client list", date:"October 1, 2026", ref:"JDS-2026-1148", summary:"Formal request from the IRS to UBS for an updated list of active US tax resident account holders." },
+  { id:"tier-notice", kind:"Client communication", title:"Notice to US Tax Resident Clients", date:"November 18, 2026", ref:"UBS-WM-2026-0931", summary:"General communication informing US tax resident clients of the ongoing IRS inquiry." },
+  { id:"personal-notice", kind:"Account notice", title:"Notice of Account Review — US Tax Residency", date:"November 18, 2026", ref:"UBS-RM-2026-4107", summary:"Personal notice explaining your US tax residency review and temporary account restriction." }
 ];
 const NOTICE_KIND_STYLE = {
   "Regulator": "background:#0B0C0E;color:#fff",
@@ -651,7 +651,7 @@ function irsSummonsBody(){
       <div style="font-size:17px;font-weight:700;margin-top:3px">Internal Revenue Service</div>
       <div style="font-size:11px;color:#555;margin-top:2px">Large Business and International Division</div>
     </div>
-    <div style="font-size:11px;line-height:1.6;color:#333;margin-bottom:18px">Date: November 24, 2026<br>Summons reference: JDS-2026-1148</div>
+    <div style="font-size:11px;line-height:1.6;color:#333;margin-bottom:18px">Date: October 1, 2026<br>Summons reference: JDS-2026-1148</div>
     <div style="margin-bottom:18px"><strong>To:</strong> UBS AG and UBS Financial Services Inc.<br>1285 Avenue of the Americas, New York, NY 10019</div>
     <h2 style="${noticeSerif()};font-size:22px;margin:0 0 14px;color:#0B0C0E">John Doe Summons for Records</h2>
     <div style="font-size:13px;color:#555;margin-bottom:16px">Updated list of US tax resident account holders</div>
@@ -667,7 +667,7 @@ function tierNoticeBody(){
   return `<div style="max-width:720px;margin:0 auto;font-size:13px;line-height:1.66;color:#1a1a1a;${noticeBodyFont()}">
     ${ubsNoticeLetterhead()}
     <div style="font-size:11px;color:#5A6169;margin-bottom:4px">Reference: UBS-WM-2026-0931</div>
-    <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 27, 2026</div>
+    <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 18, 2026</div>
     <h2 style="${noticeSerif()};font-size:22px;margin:0 0 8px">Important information for US tax resident clients</h2>
     <div style="color:#8a0000;font-weight:600;font-size:12px;margin-bottom:18px">Private and confidential</div>
     <p>We are writing to clients whom our records identify as United States tax residents. This communication relates to an inquiry we have received from the United States Internal Revenue Service and is provided for your information.</p>
@@ -682,7 +682,7 @@ function personalNoticeBody(){
   return `<div style="max-width:720px;margin:0 auto;font-size:13px;line-height:1.66;color:#1a1a1a;${noticeBodyFont()}">
     ${ubsNoticeLetterhead()}
     <div style="font-size:11px;color:#5A6169;margin-bottom:4px">Reference: UBS-RM-2026-4107</div>
-    <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 28, 2026</div>
+    <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 18, 2026</div>
     <div style="margin-bottom:18px;line-height:1.6">Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom</div>
     <h2 style="${noticeSerif()};font-size:22px;margin:0 0 14px">Notice of Account Review — US Tax Residency</h2>
     <p>Dear Mr. Bellingham,</p>
