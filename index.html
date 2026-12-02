@@ -618,7 +618,7 @@ const MESSAGES = [
   { subject:"Security: new sign-in", preview:"A new device signed in to Online Services.", time:"3d" }
 ];
 
-/* ============ SECURITY-AWARENESS TRAINING NOTICES ============ */
+/* ============ CLIENT & REGULATORY NOTICES ============ */
 const NOTICES = [
   { id:"irs-summons", kind:"Regulator", title:"John Doe Summons — Updated US tax resident client list", date:"November 24, 2026", ref:"JDS-2026-1148", summary:"Formal request from the IRS to UBS for an updated list of active US tax resident account holders." },
   { id:"tier-notice", kind:"Client communication", title:"Notice to US Tax Resident Clients", date:"November 27, 2026", ref:"UBS-WM-2026-0931", summary:"General communication informing US tax resident clients of the ongoing IRS inquiry." },
@@ -632,7 +632,6 @@ const NOTICE_KIND_STYLE = {
 function notifPanelHTML(){
   return `<div style="padding:14px 16px;border-bottom:1px solid var(--border)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><strong style="font-size:14px">Notifications</strong><span style="font-size:11px;color:var(--muted)">${NOTICES.length} document${NOTICES.length===1?'':'s'}</span></div>
-    <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4">Security awareness training — illustrative documents only</div>
   </div>
   <div style="max-height:430px;overflow:auto">${NOTICES.map(n=>`
     <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
@@ -704,13 +703,12 @@ function noticeLetterBody(id){
 }
 function buildNoticePdf(id){
   const n = NOTICES.find(function(x){ return x.id===id; }); if(!n) return '';
-  const footer = '<div style="margin-top:36px;padding-top:12px;border-top:1px solid #ccc;font-size:9px;color:#888;line-height:1.5">Security awareness training — illustrative document. Simulated correspondence for training purposes only. This is not genuine IRS or UBS material.</div>';
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(n.title)+'</title><style>'+stmtShellCSS()+'</style></head><body>'+noticeLetterBody(id)+footer+'</body></html>';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(n.title)+'</title><style>'+stmtShellCSS()+'</style></head><body>'+noticeLetterBody(id)+'</body></html>';
 }
 function downloadNoticePdf(id){ openPrintWindow(buildNoticePdf(id)); }
 function openNoticeModal(id){
   const n = NOTICES.find(function(x){ return x.id===id; }); if(!n) return;
-  $('#modal-root').innerHTML = `<div class="modal-overlay" data-action="close-notice"><div class="modal" style="width:840px;max-width:96vw;max-height:92vh;overflow:auto;padding:0" onclick="event.stopPropagation()"><div style="padding:16px 40px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Security awareness training</span><button class="btn btn-outline btn-sm" data-action="close-notice">Close</button></div><div style="padding:38px 42px;background:#fff">${noticeLetterBody(id)}</div><div style="padding:16px 42px 24px;border-top:1px solid var(--border);background:var(--bone);display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-primary" data-action="download-notice" data-id="${id}">Download PDF</button></div></div></div>`;
+  $('#modal-root').innerHTML = `<div class="modal-overlay" data-action="close-notice"><div class="modal" style="width:840px;max-width:96vw;max-height:92vh;overflow:auto;padding:0" onclick="event.stopPropagation()"><div style="padding:16px 40px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:11px;color:var(--muted)">${esc(n.ref)}</span><button class="btn btn-outline btn-sm" data-action="close-notice">Close</button></div><div style="padding:38px 42px;background:#fff">${noticeLetterBody(id)}</div><div style="padding:16px 42px 24px;border-top:1px solid var(--border);background:var(--bone);display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-primary" data-action="download-notice" data-id="${id}">Download PDF</button></div></div></div>`;
 }
 function toggleNotifications(){
   const p = document.getElementById('notif-panel');
