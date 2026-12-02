@@ -597,7 +597,7 @@ function pageDashboard(){
   </section>${FOOTER()}`;
 }
 function pageEbank(tab){ const tabs=["home","accounts","activity","documents","banking","research","settings"]; if(!tabs.includes(tab)) tab="home"; const labels={"home":"My UBS","accounts":"Accounts","activity":"Activity","documents":"Documents","banking":"Banking & Cards","research":"Research","settings":"Settings"};
-  return `<div class="ebank-shell"><div class="ebank-top"><div class="wrap"><a class="ebank-brand" href="#/ebanking/home"><img src="${UBS_LOGO}" alt="UBS"><span class="ebank-label">Online Services</span></a><div class="ebank-tabs">${tabs.map(t=>`<a href="#/ebanking/${t}" class="${t===tab?'active':''}">${labels[t]}</a>`).join('')}</div><div class="ebank-user"><span class="avatar">${state.name.trim()[0].toUpperCase()}</span><span class="uname">${esc(state.name)}</span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><a class="link-red" href="#" data-action="logout" style="font-size:13px">Log out</a></div></div></div><div class="ebank-body"><div class="wrap">${EBANK_CONTENT[tab]()}</div></div></div>`; }
+  return `<div class="ebank-shell"><div class="ebank-top"><div class="wrap"><a class="ebank-brand" href="#/ebanking/home"><img src="${UBS_LOGO}" alt="UBS"><span class="ebank-label">Online Services</span></a><div class="ebank-tabs">${tabs.map(t=>`<a href="#/ebanking/${t}" class="${t===tab?'active':''}">${labels[t]}</a>`).join('')}</div><div class="ebank-user"><span class="avatar">${state.name.trim()[0].toUpperCase()}</span><span class="uname">${esc(state.name)}</span><span style="position:relative;display:inline-flex;align-items:center"><button type="button" data-action="toggle-notifications" aria-label="Notifications" style="background:none;border:none;padding:4px 6px;cursor:pointer;position:relative;display:inline-flex;color:var(--charcoal)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:2.5px 5px;border-radius:10px">${NOTICES.length}</span></button><div id="notif-panel" style="display:none;position:absolute;top:calc(100% + 12px);right:0;width:400px;max-width:88vw;background:#fff;border:1px solid var(--border);box-shadow:0 14px 44px rgba(0,0,0,.18);z-index:300;text-align:left">${notifPanelHTML()}</div></span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><a class="link-red" href="#" data-action="logout" style="font-size:13px">Log out</a></div></div></div><div class="ebank-body"><div class="wrap">${EBANK_CONTENT[tab]()}</div></div></div>`; }
 const usd = n => (n<0?'\u2212$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ACCTS = [
   { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:765800000.00, type:"Brokerage" },
@@ -617,6 +617,106 @@ const MESSAGES = [
   { subject:"Portfolio rebalance suggestion", preview:"James recommends a small shift toward fixed income.", time:"1d" },
   { subject:"Security: new sign-in", preview:"A new device signed in to Online Services.", time:"3d" }
 ];
+
+/* ============ SECURITY-AWARENESS TRAINING NOTICES ============ */
+const NOTICES = [
+  { id:"irs-summons", kind:"Regulator", title:"John Doe Summons — Updated US tax resident client list", date:"November 24, 2026", ref:"JDS-2026-1148", summary:"Formal request from the IRS to UBS for an updated list of active US tax resident account holders." },
+  { id:"tier-notice", kind:"Client communication", title:"Notice to US Tax Resident Clients", date:"November 27, 2026", ref:"UBS-WM-2026-0931", summary:"General communication informing US tax resident clients of the ongoing IRS inquiry." },
+  { id:"personal-notice", kind:"Account notice", title:"Notice of Account Review — US Tax Residency", date:"November 28, 2026", ref:"UBS-RM-2026-4107", summary:"Personal notice explaining your US tax residency review and temporary account restriction." }
+];
+const NOTICE_KIND_STYLE = {
+  "Regulator": "background:#0B0C0E;color:#fff",
+  "Client communication": "background:#E60000;color:#fff",
+  "Account notice": "background:#8A1C24;color:#fff"
+};
+function notifPanelHTML(){
+  return `<div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><strong style="font-size:14px">Notifications</strong><span style="font-size:11px;color:var(--muted)">${NOTICES.length} document${NOTICES.length===1?'':'s'}</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4">Security awareness training — illustrative documents only</div>
+  </div>
+  <div style="max-height:430px;overflow:auto">${NOTICES.map(n=>`
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><span class="badge" style="${NOTICE_KIND_STYLE[n.kind]};flex-shrink:0">${n.kind}</span><span style="font-size:11px;color:var(--muted);white-space:nowrap">${n.date}</span></div>
+      <div style="font-size:14px;font-weight:600;margin-top:7px">${esc(n.title)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">${esc(n.summary)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-outline btn-sm" data-action="view-notice" data-id="${n.id}">Read</button><button class="btn btn-primary btn-sm" data-action="download-notice" data-id="${n.id}">Download PDF</button></div>
+    </div>`).join('')}</div>`;
+}
+function noticeSerif(){ return "font-family:Georgia,'Times New Roman',serif;font-weight:400"; }
+function noticeBodyFont(){ return "font-family:-apple-system,'Segoe UI',Arial,Helvetica,sans-serif"; }
+function ubsNoticeLetterhead(){ return `<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0B0C0E;padding-bottom:18px;margin-bottom:22px"><div><img src="${UBS_LOGO}" style="height:30px" alt="UBS"><div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6E757C;margin-top:10px">Wealth Management</div></div><div style="text-align:right;font-size:11px;color:#5A6169;line-height:1.6">UBS Financial Services Inc.<br>1285 Avenue of the Americas<br>New York, NY 10019<br>United States</div></div>`; }
+function irsSummonsBody(){
+  return `<div style="max-width:720px;margin:0 auto;font-size:13px;line-height:1.66;color:#1a1a1a;${noticeBodyFont()}">
+    <div style="text-align:center;border-bottom:3px solid #0B0C0E;padding-bottom:16px;margin-bottom:22px">
+      <div style="font-size:12px;letter-spacing:.12em;color:#333">Department of the Treasury</div>
+      <div style="font-size:17px;font-weight:700;margin-top:3px">Internal Revenue Service</div>
+      <div style="font-size:11px;color:#555;margin-top:2px">Large Business and International Division</div>
+    </div>
+    <div style="font-size:11px;line-height:1.6;color:#333;margin-bottom:18px">Date: November 24, 2026<br>Summons reference: JDS-2026-1148</div>
+    <div style="margin-bottom:18px"><strong>To:</strong> UBS AG and UBS Financial Services Inc.<br>1285 Avenue of the Americas, New York, NY 10019</div>
+    <h2 style="${noticeSerif()};font-size:22px;margin:0 0 14px;color:#0B0C0E">John Doe Summons for Records</h2>
+    <div style="font-size:13px;color:#555;margin-bottom:16px">Updated list of US tax resident account holders</div>
+    <p>Pursuant to section 7602 of the Internal Revenue Code, you are requested to appear and to produce, for examination and internal review, the information described below. This summons is issued in furtherance of an examination concerning United States persons who maintained, or continue to maintain, financial accounts at UBS outside the United States.</p>
+    <p>This request forms part of the continued enforcement of the cross-border matter resolved by the Deferred Prosecution Agreement entered between UBS and the United States, and the related settlement of 18 February 2009.</p>
+    <p><strong>Information requested.</strong> UBS is requested to provide an updated list, for the period 2001 to the present, of all US tax resident account holders, including the names, identification details, and account information held by UBS and its affiliates in respect of those persons. UBS may provide the records in electronic form.</p>
+    <p>This summons does not identify any individual taxpayer at this stage. It seeks a category of persons, which is why it is issued in the form of a John Doe summons.</p>
+    <p>If you have questions concerning this summons, you may direct them to the office below.</p>
+    <div style="margin-top:26px"><div style="font-weight:600">R. Whitfield</div><div style="font-size:11px;color:#555">Revenue Agent</div><div style="font-size:11px;color:#555;margin-top:2px">Internal Revenue Service</div></div>
+  </div>`;
+}
+function tierNoticeBody(){
+  return `<div style="max-width:720px;margin:0 auto;font-size:13px;line-height:1.66;color:#1a1a1a;${noticeBodyFont()}">
+    ${ubsNoticeLetterhead()}
+    <div style="font-size:11px;color:#5A6169;margin-bottom:4px">Reference: UBS-WM-2026-0931</div>
+    <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 27, 2026</div>
+    <h2 style="${noticeSerif()};font-size:22px;margin:0 0 8px">Important information for US tax resident clients</h2>
+    <div style="color:#8a0000;font-weight:600;font-size:12px;margin-bottom:18px">Private and confidential</div>
+    <p>We are writing to clients whom our records identify as United States tax residents. This communication relates to an inquiry we have received from the United States Internal Revenue Service and is provided for your information.</p>
+    <p>In 2009 UBS entered into a Deferred Prosecution Agreement with the United States Department of Justice in connection with the cross-border matter of 2007 to 2009. Under that agreement UBS provided the IRS with information relating to certain accounts maintained by US taxpayers. The IRS has now reopened a review of this matter and is seeking from UBS an updated list of clients who are, or may be, US tax residents.</p>
+    <p>UBS is cooperating with this request. Subject to applicable law, we may be obliged to provide the IRS with account and identification information in respect of clients who fall within the scope of the request.</p>
+    <p>This notice does not in itself indicate that any particular account is the subject of a formal review, and it is not tax or legal advice. If you are a US tax resident, we encourage you to review the US tax reporting obligations that may apply to accounts held outside the United States and, where appropriate, to consult your tax adviser.</p>
+    <p>If you have questions, please contact your relationship banker.</p>
+    <div style="margin-top:26px;font-weight:600">UBS Wealth Management</div>
+  </div>`;
+}
+function personalNoticeBody(){
+  return `<div style="max-width:720px;margin:0 auto;font-size:13px;line-height:1.66;color:#1a1a1a;${noticeBodyFont()}">
+    ${ubsNoticeLetterhead()}
+    <div style="font-size:11px;color:#5A6169;margin-bottom:4px">Reference: UBS-RM-2026-4107</div>
+    <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 28, 2026</div>
+    <div style="margin-bottom:18px;line-height:1.6">Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom</div>
+    <h2 style="${noticeSerif()};font-size:22px;margin:0 0 14px">Notice of Account Review — US Tax Residency</h2>
+    <p>Dear Mr. Bellingham,</p>
+    <p>Our records identify you as a United States tax resident. As part of an inquiry we have received from the United States Internal Revenue Service in connection with the cross-border matter, your accounts are now the subject of a review.</p>
+    <p>During this review the following temporary measures apply to your accounts:</p>
+    <ul style="margin:8px 0 8px 20px"><li>Transactions, including transfers, payments, wires, trades, deposits and withdrawals, are suspended.</li><li>You can continue to sign in to Online Services and view your balances.</li></ul>
+    <p>These measures are precautionary and do not represent a determination concerning your accounts. They will remain in place while the review is ongoing.</p>
+    <p>Please contact your relationship banker, James Donahue, who can assist you further. You may also use the support function within Online Services for general guidance.</p>
+    <p>Yours sincerely,</p>
+    <div style="margin-top:6px;font-weight:600">UBS Wealth Management</div>
+  </div>`;
+}
+function noticeLetterBody(id){
+  if(id==='irs-summons') return irsSummonsBody();
+  if(id==='tier-notice') return tierNoticeBody();
+  if(id==='personal-notice') return personalNoticeBody();
+  return '';
+}
+function buildNoticePdf(id){
+  const n = NOTICES.find(function(x){ return x.id===id; }); if(!n) return '';
+  const footer = '<div style="margin-top:36px;padding-top:12px;border-top:1px solid #ccc;font-size:9px;color:#888;line-height:1.5">Security awareness training — illustrative document. Simulated correspondence for training purposes only. This is not genuine IRS or UBS material.</div>';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(n.title)+'</title><style>'+stmtShellCSS()+'</style></head><body>'+noticeLetterBody(id)+footer+'</body></html>';
+}
+function downloadNoticePdf(id){ openPrintWindow(buildNoticePdf(id)); }
+function openNoticeModal(id){
+  const n = NOTICES.find(function(x){ return x.id===id; }); if(!n) return;
+  $('#modal-root').innerHTML = `<div class="modal-overlay" data-action="close-notice"><div class="modal" style="width:840px;max-width:96vw;max-height:92vh;overflow:auto;padding:0" onclick="event.stopPropagation()"><div style="padding:16px 40px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Security awareness training</span><button class="btn btn-outline btn-sm" data-action="close-notice">Close</button></div><div style="padding:38px 42px;background:#fff">${noticeLetterBody(id)}</div><div style="padding:16px 42px 24px;border-top:1px solid var(--border);background:var(--bone);display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-primary" data-action="download-notice" data-id="${id}">Download PDF</button></div></div></div>`;
+}
+function toggleNotifications(){
+  const p = document.getElementById('notif-panel');
+  if(!p) return;
+  p.style.display = p.style.display==='none' ? 'block' : 'none';
+}
 function accountsList(){
   const accRows = ACCTS.map(a=>`<div style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border)"><span class="badge neutral" style="flex-shrink:0">${a.type}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${a.name}</div><div class="muted" style="font-size:12px;margin-top:1px">${a.num}</div></div><div style="text-align:right;font-family:var(--fh);font-size:18px;font-weight:600;white-space:nowrap;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div>`).join('');
   const short = BC_ADDR.slice(0,6) + '…' + BC_ADDR.slice(-4);
@@ -1442,6 +1542,10 @@ document.addEventListener('click', function(ev){
     case 'acct-request': ACCT_MODAL.request=true; renderAccountModal(); break;
     case 'acct-request-cancel': ACCT_MODAL.request=false; renderAccountModal(); break;
     case 'restricted-tx': toast('Transactions unavailable - account is restricted pending IRS inquiry.'); break;
+    case 'toggle-notifications': toggleNotifications(); break;
+    case 'view-notice': openNoticeModal(id); break;
+    case 'download-notice': downloadNoticePdf(id); break;
+    case 'close-notice': $('#modal-root').innerHTML=''; break;
     case 'toast': toast(msg||'Done'); break;
   }
 });
@@ -1463,6 +1567,7 @@ function openNoteDialog(id){ const n=id?state.notes.find(x=>x.id===id):null;
 function saveNote(f){ const id=f.id.value; const data={title:f.title.value.trim(),tag:f.tag.value,body:f.body.value.trim()}; if(id){ Object.assign(state.notes.find(x=>x.id===id),data); } else { data.id='n'+Date.now(); state.notes.unshift(data); } persist(); $('#modal-root').innerHTML=''; render(); toast('Note saved'); }
 function exportCSV(){ const rows=TXS.map(t=>[t.d,'"'+t.desc.replace(/"/g,'""')+'"',t.debit??'',t.credit??'',t.balance].join(',')); const csv=['Booking date,Description,Debit,Credit,Balance',...rows].join('\n'); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='transactions.csv'; a.click(); URL.revokeObjectURL(a.href); toast('CSV exported'); }
 document.addEventListener('click', function(ev){ if(ev.target.closest('[data-action="close-note"]')) $('#modal-root').innerHTML=''; });
+document.addEventListener('click', function(ev){ const p=document.getElementById('notif-panel'); if(!p||p.style.display==='none') return; if(ev.target.closest('#notif-panel')) return; if(ev.target.closest('[data-action="toggle-notifications"]')) return; p.style.display='none'; });
 
 const LIVE = {};
 const PRICE_CACHE_KEY = 'u_prices';
