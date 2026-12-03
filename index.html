@@ -1834,7 +1834,9 @@ async function sendChat() {
     pending.innerHTML = renderMarkdown(reply || 'Sorry, I could not produce a response.');
     if (reply) chatMsgs.push({ role: 'assistant', content: reply });
   } catch (e) {
-    pending.textContent = 'Error: ' + (e && e.message ? e.message : 'could not reach the assistant. Please try again.');
+    const msg = (e && e.message ? e.message : '');
+    if(/failed to fetch/i.test(msg)){ pending.textContent = 'The assistant needs the hosted (Vercel) server, which is not available in this local preview. Open the deployed URL and try again.'; }
+    else { pending.textContent = 'Error: ' + (msg || 'could not reach the assistant. Please try again.'); }
   } finally {
     chatBusy = false;
     sendBtn.disabled = false;
