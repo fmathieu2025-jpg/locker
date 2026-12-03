@@ -598,7 +598,7 @@ function pageEbank(tab){ const tabs=["home","accounts","activity","documents","b
   return `<div class="ebank-shell"><div class="ebank-top"><div class="wrap"><a class="ebank-brand" href="#/ebanking/home"><img src="${UBS_LOGO}" alt="UBS"><span class="ebank-label">Online Services</span></a><div class="ebank-tabs">${tabs.map(t=>`<a href="#/ebanking/${t}" class="${t===tab?'active':''}">${labels[t]}</a>`).join('')}</div><div class="ebank-user"><span class="avatar">${state.name.trim()[0].toUpperCase()}</span><span class="uname">${esc(state.name)}</span><span style="position:relative;display:inline-flex;align-items:center"><button type="button" data-action="toggle-notifications" aria-label="Notifications" style="background:none;border:none;padding:4px 6px;cursor:pointer;position:relative;display:inline-flex;color:var(--charcoal)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:2.5px 5px;border-radius:10px">${NOTICES.length}</span></button><div id="notif-panel" style="display:none;position:absolute;top:calc(100% + 12px);right:0;width:400px;max-width:88vw;background:#fff;border:1px solid var(--border);box-shadow:0 14px 44px rgba(0,0,0,.18);z-index:300;text-align:left">${notifPanelHTML()}</div></span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><a class="link-red" href="#" data-action="logout" style="font-size:13px">Log out</a></div></div></div><div class="ebank-body"><div class="wrap">${EBANK_CONTENT[tab]()}</div></div></div>`; }
 const usd = n => (n<0?'\u2212$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ACCTS = [
-  { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:765800000.00, type:"Brokerage" },
+  { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:33000000.00, type:"Brokerage" },
   { key:"checking", name:"UBS Resource Management Account", num:"RMA-3311-092", bal:2340000.00, type:"Checking" },
   { key:"savings", name:"NorseGuard Platinum", num:"SAV-7712-440", bal:57750000.00, type:"Savings" }
 ];
@@ -963,13 +963,13 @@ const ACCT_TX_SPECS = {
   brokerage: {
     seed: 20261001,
     items: [
-      { desc:"Dividend from Apple Inc. (AAPL)",        ref:"DIV", dir: 1, base:312500,  jitter:40000 },
-      { desc:"Dividend from Invesco QQQ Trust",        ref:"DIV", dir: 1, base:526500,  jitter:60000 },
-      { desc:"U.S. Treasury coupon payment",           ref:"INT", dir: 1, base:428000,  jitter:45000 },
-      { desc:"Advisory fee",                           ref:"FEE", dir:-1, base:33500,   jitter:7000 },
-      { desc:"Purchase of QQQ shares (market)",        ref:"TRD", dir:-1, base:6800000, jitter:2200000 },
-      { desc:"Options settlement (covered calls)",     ref:"OPT", dir: 1, base:920000,  jitter:280000 },
-      { desc:"Family office liquidity transfer (in)",  ref:"WIR", dir: 1, base:22000000,jitter:7000000 }
+      { desc:"Dividend from Apple Inc. (AAPL)",        ref:"DIV", dir: 1, base:13500,   jitter:1750 },
+      { desc:"Dividend from Invesco QQQ Trust",        ref:"DIV", dir: 1, base:23000,   jitter:2600 },
+      { desc:"U.S. Treasury coupon payment",           ref:"INT", dir: 1, base:18500,   jitter:1950 },
+      { desc:"Advisory fee",                           ref:"FEE", dir:-1, base:1450,    jitter:300 },
+      { desc:"Purchase of QQQ shares (market)",        ref:"TRD", dir:-1, base:300000,  jitter:96000 },
+      { desc:"Options settlement (covered calls)",     ref:"OPT", dir: 1, base:40000,   jitter:12000 },
+      { desc:"Family office liquidity transfer (in)",  ref:"WIR", dir: 1, base:950000,  jitter:305000 }
     ]
   },
   checking: {
@@ -1736,8 +1736,8 @@ const PORTFOLIO = [
   { sym:"AAPL", name:"Apple Inc.", qty:1250000, cost:96, src:"twelve", unit:"shares" },
   { sym:"QQQ",  name:"Invesco QQQ Trust", qty:650000, cost:281, src:"twelve", unit:"shares" }
 ];
-// Cash and bank deposits outside the market-priced portfolio: brokerage ($765.8M) + checking ($2.34M) + savings ($57.75M)
-const OTHER_ASSETS = 825890000;
+// Cash and bank deposits outside the market-priced portfolio: brokerage ($33M) + checking ($2.34M) + savings ($57.75M)
+const OTHER_ASSETS = 93090000;
 const MARKET_SYMBOLS = [
   { sym:"BTC", name:"Bitcoin", src:"gecko", id:"bitcoin" },
   { sym:"ETH", name:"Ethereum", src:"gecko", id:"ethereum" },
