@@ -641,7 +641,7 @@ function notifPanelHTML(){
 }
 function noticeSerif(){ return "font-family:Georgia,'Times New Roman',serif;font-weight:400"; }
 function noticeBodyFont(){ return "font-family:-apple-system,'Segoe UI',Arial,Helvetica,sans-serif"; }
-function ubsNoticeLetterhead(){ return `<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0B0C0E;padding-bottom:18px;margin-bottom:22px"><div><img src="${UBS_LOGO}" style="height:30px" alt="UBS"><div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6E757C;margin-top:10px">Wealth Management</div></div><div style="text-align:right;font-size:11px;color:#5A6169;line-height:1.6">UBS Financial Services Inc.<br>1285 Avenue of the Americas<br>New York, NY 10019<br>United States</div></div>`; }
+function ubsNoticeLetterhead(){ return `<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0B0C0E;padding-bottom:18px;margin-bottom:22px"><div><img src="${UBS_LOGO}" style="height:30px" alt="UBS"><div style="font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6E757C;margin-top:10px">Wealth Management</div></div><div style="text-align:right;font-size:11px;color:#5A6169;line-height:1.6">UBS Switzerland AG<br>Bahnhofstrasse 45<br>8001 Zürich, Switzerland</div></div>`; }
 function irsSummonsBody(){
   return `<div style="max-width:720px;margin:0 auto;font-size:13px;line-height:1.66;color:#1a1a1a;${noticeBodyFont()}">
     <div style="text-align:center;border-bottom:3px solid #0B0C0E;padding-bottom:16px;margin-bottom:22px">
@@ -939,7 +939,7 @@ function stmtChrome(inner){
 function stmtHeader(acct, rightExtra, periodStr){
   return `<div style="padding:34px 42px 22px;border-bottom:3px solid #0B0C0E">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap">
-      <div><img src="${UBS_LOGO}" alt="UBS" style="height:26px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver);margin-top:10px">UBS Financial Services Inc.</div><h2 style="font-family:var(--fh);font-size:23px;font-weight:700;margin-top:14px">${esc(acct.name)}</h2><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(acct.num)}</div>${rightExtra||''}</div>
+      <div><img src="${UBS_LOGO}" alt="UBS" style="height:26px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver);margin-top:10px">UBS Switzerland AG</div><h2 style="font-family:var(--fh);font-size:23px;font-weight:700;margin-top:14px">${esc(acct.name)}</h2><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(acct.num)}</div>${rightExtra||''}</div>
       <div style="text-align:right"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Account Statement</div><div style="font-size:13px;color:var(--muted);margin-top:10px">Period<br><span style="color:var(--obsidian)">${periodStr||stmtPeriod()}</span></div><div style="font-size:13px;color:var(--muted);margin-top:10px">Generated<br><span style="color:var(--obsidian)">${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span></div></div>
     </div></div>`;
 }
@@ -1263,7 +1263,7 @@ function acctOverviewBody(a, txs){
       '<b>Account number</b><span>'+esc(a.num)+'</span>' +
       '<b>Account type</b><span>'+esc(a.type)+'</span>' +
       '<b>Currency</b><span>CHF</span>' +
-      '<b>Routing number (ABA)</b><span>026-009-593</span>' +
+      '<b>IBAN</b><span>CH93 0023 0230 1234 5678 9</span>' +
       '<b>Opened</b><span>'+esc(a.opened)+'</span>' +
       '<b>Relationship banker</b><span>James Donahue</span>' +
     '</div>' +
@@ -1513,9 +1513,9 @@ function pdfBankHeader(){
   return '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px">' +
     '<img src="'+UBS_LOGO+'" style="height:34px" alt="UBS">' +
     '<div style="text-align:right;font-size:10px;line-height:1.55">' +
-      '<div><strong>UBS Financial Services Inc.</strong></div>' +
-      '<div>1285 Avenue of the Americas</div>' +
-      '<div>New York, NY 10019</div>' +
+      '<div><strong>UBS Switzerland AG</strong></div>' +
+      '<div>Bahnhofstrasse 45</div>' +
+      '<div>8001 Zürich, Switzerland</div>' +
       '<div>www.ubs.com/us</div>' +
       '<div>For enquiries: +1-800-762-1000</div>' +
     '</div></div>';
