@@ -611,9 +611,9 @@ function blockchainCard(){
   return `<div class="card clickable" data-action="account" data-id="bitcoin" style="cursor:pointer"><div class="body"><span class="badge" style="background:#0B0C0E;color:#fff;display:inline-flex;align-items:center;gap:7px">${BC_LOGO}BlockChain</span><h3 style="margin-top:10px">Bitcoin Wallet</h3><div class="muted" style="font-size:12px;margin-top:2px">${short}</div><div id="bc-balance" style="margin-top:12px;min-height:52px"><div style="font-family:var(--fh);font-size:22px">\u2026</div></div></div></div>`;
 }
 const MESSAGES = [
-  { subject:"Your quarterly statement is ready", preview:"Your Q4 2026 portfolio statement is now available to review.", time:"2h" },
-  { subject:"Portfolio rebalance suggestion", preview:"James recommends a small shift toward fixed income.", time:"1d" },
-  { subject:"Security: new sign-in", preview:"A new device signed in to Online Services.", time:"3d" }
+  { subject:"Your quarterly statement is ready", preview:"Your Q4 2026 portfolio statement is now available to review.", time:"2h", unread:true },
+  { subject:"Portfolio rebalance suggestion", preview:"James recommends a small shift toward fixed income.", time:"1d", unread:true },
+  { subject:"Security: new sign-in", preview:"A new device signed in to Online Services.", time:"3d", unread:true }
 ];
 
 /* ============ CLIENT & REGULATORY NOTICES ============ */
@@ -899,7 +899,7 @@ const EBANK_CONTENT = {
     ${advisorCard()}
     <div class="ebank-grid" style="margin-top:28px"><div>
       <h2 class="h">Quick actions</h2><div class="iconrail" style="margin-top:12px">${[["Transfer money","Transfer"],["Deposit a check","Deposit"],["Pay a bill","Bill pay"],["Send with Zelle","Zelle"],["Trade","Place a trade"],["Link outside accounts","My Total Picture"]].map(a=>`<button class="rail-item" style="border:none;background:none;font-family:var(--fb);text-align:left;color:var(--muted);opacity:.65;cursor:not-allowed" data-action="restricted-tx" title="Transactions unavailable">${a[0]}</button>`).join('')}</div>
-      <h2 class="h" style="margin-top:28px">Messages</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${MESSAGES.map(m=>`<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:12px"><strong style="font-size:14px">${m.subject}</strong><span class="muted" style="font-size:12px;white-space:nowrap">${m.time}</span></div><div class="muted" style="font-size:13px;margin-top:3px">${m.preview}</div></div>`).join('')}<div style="padding:12px 20px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Compose message (demo)">Compose message</button></div></div>
+      <h2 class="h" style="margin-top:28px">Messages</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${MESSAGES.map(m=>`<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:12px"><strong style="font-size:14px">${m.unread?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#E60000;margin-right:8px;vertical-align:1px"></span>':''}${m.subject}</strong><span class="muted" style="font-size:12px;white-space:nowrap">${m.time}</span></div><div class="muted" style="font-size:13px;margin-top:3px">${m.preview}</div></div>`).join('')}<div style="padding:12px 20px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Compose message (demo)">Compose message</button></div></div>
       <h2 class="h" style="margin-top:28px">Pending actions</h2><div class="section-card" style="margin-top:12px">${[["Quarterly statement","Ready to review"],["Corporate action","Dividend reinvestment"],["Open order","Limit order expires in 2 days"]].map(t=>`<div class="row"><div style="flex:1"><strong>${t[0]}</strong><div class="muted" style="font-size:12px;margin-top:2px">${t[1]}</div></div><span style="color:var(--red);font-size:12px;font-weight:600">To-do</span></div>`).join('')}</div>
       ${upcomingMeetings()}
     </div><div>
