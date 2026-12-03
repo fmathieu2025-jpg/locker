@@ -815,6 +815,48 @@ function openAdvisorMessage(){
   $('#modal-root').innerHTML = `<div class="modal-overlay" data-close-on-backdrop><div class="modal" style="width:520px;max-width:94vw"><h3 style="margin:0">Message James Donahue</h3><p class="muted" style="font-size:12px;margin-top:6px">Send a secure message to your relationship banker. He typically replies within one business day.</p><form id="advisor-msg-form" style="margin-top:16px"><div class="field"><label>Subject</label><input class="input" name="subject" placeholder="Account review update"></div><div class="field"><label>Message</label><textarea class="input" name="adbody" rows="5" style="resize:vertical" placeholder="Write your message…"></textarea></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button type="button" class="btn btn-outline" data-action="close-notice">Cancel</button><button type="submit" class="btn btn-primary">Send</button></div></form></div></div>`;
   setTimeout(function(){ const s = document.querySelector('#advisor-msg-form input[name="subject"]'); if(s) s.focus(); }, 0);
 }
+function icsStamp(ymd, hm, minutesToAdd){
+  const p = ymd.split('-').map(Number);
+  const t = hm.split(':').map(Number);
+  const wall = Date.UTC(p[0], p[1]-1, p[2], t[0], t[1]) + (minutesToAdd||0)*60000;
+  const utc = wall - zurichOffsetMs();
+  return new Date(utc).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+}
+function escIcs(s){ return String(s||'').replace(/[\\,;]/g,' ').replace(/\r?\n/g,' '); }
+function downloadIcs(id){
+  const m = ADV_MEETINGS.find(function(x){ return x.id===id; }); if(!m || !m.ymd) return;
+  const start = icsStamp(m.ymd, m.hm, 0);
+  const end = icsStamp(m.ymd, m.hm, 30);
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//UBS//Meeting Scheduler//EN','BEGIN:VEVENT','UID:'+id+'@ubs-scheduler','DTSTAMP:'+start,'DTSTART:'+start,'DTEND:'+end,'SUMMARY:'+escIcs(m.title || 'Meeting with James Donahue'),'DESCRIPTION:'+escIcs('Meeting with James Donahue (UBS Wealth Management). Attendees: '+(m.attendees||'James Donahue')),'LOCATION:Online meeting','END:VEVENT','END:VCALENDAR'];
+  const blob = new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'meeting-'+id+'.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast('Calendar invitation downloaded.');
+}
+function renderScheduleConfirm(m){
+  const title = m.title || 'Meeting with James Donahue';
+  const extra = (m.attendees && m.attendees !== 'James Donahue') ? ', ' + m.attendees : '';
+  $('#modal-root').innerHTML = `<div class="modal-overlay"><div class="modal" style="width:540px;max-width:94vw;padding:0;overflow:auto;max-height:92vh">
+    <div style="padding:34px 32px 22px;text-align:center;border-bottom:1px solid var(--border)">
+      <div style="width:56px;height:56px;border-radius:50%;background:#1a7a3a;display:inline-flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3 style="margin:16px 0 4px;font-family:var(--fh);font-size:22px;font-weight:400">Meeting confirmed</h3>
+      <p class="muted" style="font-size:13px">Your meeting with James Donahue has been scheduled.</p>
+    </div>
+    <div style="padding:22px 32px">
+      <div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--silver);margin-bottom:6px">Meeting details</div>
+      <div style="display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--border)"><span class="muted" style="font-size:13px;flex-shrink:0">Title</span><strong style="font-size:13px;text-align:right">${esc(title)}</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--border)"><span class="muted" style="font-size:13px;flex-shrink:0">Date &amp; time</span><strong style="font-size:13px;text-align:right">${esc(m.label)}</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--border)"><span class="muted" style="font-size:13px;flex-shrink:0">Duration</span><strong style="font-size:13px">30 minutes</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--border)"><span class="muted" style="font-size:13px;flex-shrink:0">Attendees</span><strong style="font-size:13px;text-align:right">${esc('James Donahue' + extra)}</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:18px;padding:11px 0"><span class="muted" style="font-size:13px;flex-shrink:0">Reference</span><strong style="font-size:13px;font-family:var(--fm)">${esc(m.id)}</strong></div>
+      <div style="margin-top:18px;padding:12px 14px;background:var(--bone);border-radius:4px;font-size:12px;color:var(--muted);line-height:1.5">A calendar invitation has been sent to james.donahue@ubs.com and the email address on file.</div>
+    </div>
+    <div style="padding:20px 32px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-outline" data-action="add-calendar" data-id="${m.id}">Add to calendar</button><button class="btn btn-primary" data-action="close-confirm">Done</button></div>
+  </div></div>`;
+}
 function accountsList(){
   const accRows = ACCTS.map(a=>`<div style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border)"><span class="badge neutral" style="flex-shrink:0">${a.type}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${a.name}</div><div class="muted" style="font-size:12px;margin-top:1px">${a.num}</div></div><div style="text-align:right;font-family:var(--fh);font-size:18px;font-weight:600;white-space:nowrap;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div>`).join('');
   const short = BC_ADDR.slice(0,6) + '…' + BC_ADDR.slice(-4);
@@ -1652,7 +1694,9 @@ document.addEventListener('click', function(ev){
     case 'advisor-day': ADV_SCHED.day=t.getAttribute('data-ymd'); ADV_SCHED.pending=null; renderAdvisorSlots(); break;
     case 'book-slot': ADV_SCHED.pending={ymd:ADV_SCHED.day, hm:t.getAttribute('data-hm')}; renderAdvisorSlots(); break;
     case 'schedule-cancel': ADV_SCHED.pending=null; renderAdvisorSlots(); break;
-    case 'schedule-confirm': { const p=ADV_SCHED.pending; if(p){ const tEl=document.getElementById('mtg-title'); const aEl=document.getElementById('mtg-attendees'); p.title=(tEl&&tEl.value||'').trim(); p.attendees=(aEl&&aEl.value||'').trim(); ADV_SCHED.booked[p.ymd+' '+p.hm]=true; ADV_MEETINGS.unshift({title:p.title, label:advisorDayLabel(p.ymd)+' at '+p.hm+' (Europe/Zurich)', attendees:p.attendees||'James Donahue'}); persistMeetings(); $('#modal-root').innerHTML=''; render(); toast('Meeting confirmed with James Donahue on '+advisorDayLabel(p.ymd)+' at '+p.hm+' (Europe/Zurich).'); } break; }
+    case 'schedule-confirm': { const p=ADV_SCHED.pending; if(p){ const tEl=document.getElementById('mtg-title'); const aEl=document.getElementById('mtg-attendees'); p.title=(tEl&&tEl.value||'').trim(); p.attendees=(aEl&&aEl.value||'').trim(); ADV_SCHED.booked[p.ymd+' '+p.hm]=true; const mtg={id:'mmt-'+Date.now().toString(36).toUpperCase(), title:p.title, attendees:p.attendees||'James Donahue', label:advisorDayLabel(p.ymd)+' at '+p.hm+' (Europe/Zurich)', ymd:p.ymd, hm:p.hm}; ADV_MEETINGS.unshift(mtg); persistMeetings(); renderScheduleConfirm(mtg); } break; }
+    case 'close-confirm': $('#modal-root').innerHTML=''; render(); break;
+    case 'add-calendar': downloadIcs(id); break;
     case 'toast': toast(msg||'Done'); break;
   }
 });
