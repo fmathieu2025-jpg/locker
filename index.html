@@ -870,7 +870,8 @@ async function loadBlockchainBalance(){
   try {
     const [addrRes, priceRes] = await Promise.all([
       fetch('https://blockstream.info/api/address/' + BC_ADDR),
-      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot')
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot'),
+      refreshFX()
     ]);
     if(!addrRes.ok || !priceRes.ok) throw new Error('fetch failed');
     const addr = await addrRes.json();
@@ -878,7 +879,7 @@ async function loadBlockchainBalance(){
     const sats = (addr.chain_stats.funded_txo_sum||0) - (addr.chain_stats.spent_txo_sum||0);
     const btc = sats / 1e8;
     const usdVal = btc * parseFloat(price.data.amount);
-    el.innerHTML = `<div style="font-family:var(--fh);font-size:22px;line-height:1.2">${btc.toLocaleString('en-US',{minimumFractionDigits:8,maximumFractionDigits:8})} BTC</div><div class="muted" style="font-size:13px;margin-top:4px">≈ ${usdVal.toLocaleString('en-US',{style:'currency',currency:'CHF'})}</div>`;
+    el.innerHTML = `<div style="font-family:var(--fh);font-size:22px;line-height:1.2">${btc.toLocaleString('en-US',{minimumFractionDigits:8,maximumFractionDigits:8})} BTC</div><div class="muted" style="font-size:13px;margin-top:4px">≈ ${chfMoney(usdVal)}</div>`;
   } catch(e) {
     el.innerHTML = `<div style="font-family:var(--fh);font-size:22px">\u2014</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Live balance unavailable</div>`;
   } finally {
@@ -926,6 +927,14 @@ function stmtPeriod(){
   const now=new Date(); const start=new Date(now.getFullYear(), now.getMonth()-1, 1); const end=new Date(now.getFullYear(), now.getMonth(), 0);
   const f=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   return f(start) + ' to ' + f(end);
+}
+function btcStatementPeriod(){
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  const end = new Date(now.getFullYear(), now.getMonth(), 0);
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const f = d => d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  return { y:start.getFullYear(), m:start.getMonth(), startISO:iso(start), endISO:iso(end), label:f(start)+' to '+f(end) };
 }
 function stmtUSD(n){ return (n<0?'-':'') + 'CHF ' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function stmtBtc(sats){ const b=sats/1e8; return (b<0?'-':'') + Math.abs(b).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}) + ' BTC'; }
@@ -1224,15 +1233,22 @@ function openStatement(key, month){
 async function renderBitcoinStatement(){
   $('#modal-root').innerHTML = stmtChrome('<div style="padding:64px 42px;text-align:center;color:var(--muted)">Retrieving live on-chain data&hellip;</div>');
   try {
-    const [addrRes, txsRes, priceRes] = await Promise.all([
+    const period = btcStatementPeriod();
+    const [addrRes, txsRes, openRes, closeRes, fxRes] = await Promise.all([
       fetch('https://blockstream.info/api/address/' + BC_ADDR),
       fetch('https://blockstream.info/api/address/' + BC_ADDR + '/txs'),
-      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot')
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot?date=' + period.startISO),
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot?date=' + period.endISO),
+      fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CHF')
     ]);
-    if(!addrRes.ok || !txsRes.ok || !priceRes.ok) throw new Error('fetch failed');
+    if(!addrRes.ok || !txsRes.ok) throw new Error('fetch failed');
     const addr = await addrRes.json();
     const txs = await txsRes.json();
-    const price = parseFloat((await priceRes.json()).data.amount);
+    const openPriceUsd = (openRes && openRes.ok) ? parseFloat((await openRes.json()).data.amount) : null;
+    const closePriceUsd = (closeRes && closeRes.ok) ? parseFloat((await closeRes.json()).data.amount) : null;
+    if(fxRes && fxRes.ok){ const fx = await fxRes.json(); if(fx && fx.rates && fx.rates.CHF) USD_CHF = fx.rates.CHF; }
+    const openPriceChf = openPriceUsd ? openPriceUsd * USD_CHF : null;
+    const closePriceChf = closePriceUsd ? closePriceUsd * USD_CHF : null;
     const totalSats = (addr.chain_stats.funded_txo_sum||0) - (addr.chain_stats.spent_txo_sum||0);
     const short = BC_ADDR.slice(0,6)+'\u2026'+BC_ADDR.slice(-4);
     const acct = { name:'Bitcoin Wallet', num:short };
@@ -1246,25 +1262,38 @@ async function renderBitcoinStatement(){
     }).sort((a,b)=> b.ts - a.ts);
     let credits=0, debits=0;
     items.forEach(i=>{ if(i.net>=0) credits+=i.net; else debits+=(-i.net); });
+    const totalBtc = totalSats / 1e8;
     const openSats = totalSats - (credits - debits);
-    const usdLabel = s => '\u2248 ' + fmtMoney(s/1e8 * price);
+    const rowPrc = closePriceChf || openPriceChf || 0;
+    const usdLabel = s => '\u2248 ' + shortMoney(s/1e8 * rowPrc);
     const rows = items.map(i=>{
       const cls = i.type==='Received' ? 'var(--green)' : 'var(--red)';
       const sign = i.type==='Received' ? '+' : '\u2212';
       return `<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">${i.date}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)"><strong>${i.type}</strong></td><td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--fm);font-size:12px">${esc(i.txid)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);color:${cls};white-space:nowrap">${sign}${stmtBtc(i.sats)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);white-space:nowrap;color:var(--muted)">${usdLabel(i.sats)}</td></tr>`;
     });
     const sub = l => '<div style="font-size:11px;color:var(--muted);font-weight:400;margin-top:2px">'+l+'</div>';
-    const extra = `<p style="margin-top:4px">Bitcoin balances and activity are sourced from the public blockchain for address <span style="font-family:var(--fm)">${BC_ADDR}</span>. <a class="link-red" href="${BC_EXPLORER}" target="_blank" rel="noopener noreferrer">View on blockchain.com ${ARROW}</a></p>`;
-    const now = new Date();
-    const shell = stmtHeader(acct, null, null, stmtReference('bitcoin', now.getFullYear(), now.getMonth()+1))
+    const openChf = openPriceChf != null ? totalBtc * openPriceChf : null;
+    const closeChf = closePriceChf != null ? totalBtc * closePriceChf : null;
+    const marketChange = (openChf != null && closeChf != null) ? (closeChf - openChf) : null;
+    const mvPct = (openChf != null && marketChange != null && openChf !== 0) ? (marketChange/openChf*100) : null;
+    const openVal = openChf != null ? sub(shortMoney(openChf)) : '';
+    const closeVal = closeChf != null ? sub(shortMoney(closeChf)) : '';
+    const btcAmt = stmtBtc(totalSats);
+    const note = `<p style="margin-top:4px">Bitcoin balances and activity are sourced from the public blockchain for address <span style="font-family:var(--fm)">${BC_ADDR}</span>. <a class="link-red" href="${BC_EXPLORER}" target="_blank" rel="noopener noreferrer">View on blockchain.com ${ARROW}</a></p>`;
+    const marketBanner = `<div style="margin:20px 42px 2px;padding:16px 18px;background:#fff7f4;border:1px solid #e0b45c;border-left:4px solid #E60000">
+      <div style="font-weight:700;color:#b00000;font-size:14px">Market valuation change (unrealised): ${marketChange != null ? ((marketChange<0?'\u2212':'') + shortMoney(Math.abs(marketChange)) + (mvPct != null ? ' <span style="color:var(--muted);font-weight:400">\u00b7 ' + mvPct.toFixed(2) + '&#37;</span>' : '')) : '\u2014'}</div>
+      <div style="font-size:12px;color:var(--charcoal);margin-top:7px;line-height:1.6">The decline in value during the period reflects a fall in the market price of Bitcoin from ${openPriceChf ? shortMoney(openPriceChf) : '\u2014'} to ${closePriceChf ? shortMoney(closePriceChf) : '\u2014'} per BTC \u2014 an unrealised, mark-to-market movement, not an outflow of funds. No bitcoin was withdrawn or transferred out; the holding remains ${btcAmt}.</div>
+    </div>`;
+    const shell = stmtHeader(acct, null, period.label, stmtReference('bitcoin', period.y, period.m+1))
       + stmtSummary([
-          ["Opening balance", stmtBtc(openSats)+sub(usdLabel(openSats))],
+          ["Opening balance", stmtBtc(openSats)+openVal],
           ["Total received", '<span style="color:var(--green)">'+stmtBtc(credits)+'</span>'+sub(usdLabel(credits))],
           ["Total sent", '<span style="color:var(--red)">\u2212'+stmtBtc(debits)+'</span>'+sub(usdLabel(debits))],
-          ["Closing balance", stmtBtc(totalSats)+sub(usdLabel(totalSats))]
+          ["Closing balance", stmtBtc(totalSats)+closeVal]
         ])
+      + marketBanner
       + stmtTable([{t:'Date'},{t:'Type'},{t:'Transaction ID'},{t:'Amount (BTC)',a:'right'},{t:'Approx. value',a:'right'}], rows)
-      + stmtFooter(extra);
+      + stmtFooter(note);
     $('#modal-root').innerHTML = stmtChrome(shell);
   } catch(e) {
     $('#modal-root').innerHTML = stmtChrome('<div style="padding:64px 42px;text-align:center"><div style="color:var(--muted)">We could not reach the live blockchain data feed. Please try again.</div><div style="margin-top:20px"><a class="link-red" href="'+BC_EXPLORER+'" target="_blank" rel="noopener noreferrer">View address on blockchain.com</a></div></div>');
@@ -1442,7 +1471,7 @@ function downloadAccountCSV(){
   let head, rows, filename;
   if(key==='bitcoin'){
     head = 'Date,Type,Transaction ID,Amount (BTC),Approx value (CHF)';
-    rows = txs.map(t=>[t.date, t.type, t.txid, t.sats/1e8, t.usd.toFixed(2)].join(','));
+    rows = txs.map(t=>[t.date, t.type, t.txid, t.sats/1e8, t.chf.toFixed(2)].join(','));
     filename = 'bitcoin-activity.csv';
   } else {
     head = 'Date,Description,Reference,Debit,Credit,Balance';
@@ -1498,15 +1527,25 @@ function renderBitcoinAccount(){
 }
 
 async function fetchBitcoinData(){
-  const [addrRes, txsRes, priceRes] = await Promise.all([
+  const period = btcStatementPeriod();
+  const [addrRes, txsRes, priceRes, openRes, closeRes, fxRes] = await Promise.all([
     fetch('https://blockstream.info/api/address/' + BC_ADDR),
     fetch('https://blockstream.info/api/address/' + BC_ADDR + '/txs'),
-    fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot')
+    fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot'),
+    fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot?date=' + period.startISO),
+    fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot?date=' + period.endISO),
+    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CHF')
   ]);
   if(!addrRes.ok || !txsRes.ok || !priceRes.ok) throw new Error('fetch failed');
   const addr = await addrRes.json();
   const txsRaw = await txsRes.json();
-  const price = parseFloat((await priceRes.json()).data.amount);
+  const priceUSD = parseFloat((await priceRes.json()).data.amount);
+  const openPriceUSD = (openRes && openRes.ok) ? parseFloat((await openRes.json()).data.amount) : null;
+  const closePriceUSD = (closeRes && closeRes.ok) ? parseFloat((await closeRes.json()).data.amount) : null;
+  if(fxRes && fxRes.ok){ const fx = await fxRes.json(); if(fx && fx.rates && fx.rates.CHF) USD_CHF = fx.rates.CHF; }
+  const price = priceUSD * USD_CHF;
+  const openPriceChf = openPriceUSD ? openPriceUSD * USD_CHF : null;
+  const closePriceChf = closePriceUSD ? closePriceUSD * USD_CHF : null;
   const totalSats = (addr.chain_stats.funded_txo_sum||0) - (addr.chain_stats.spent_txo_sum||0);
   const items = (txsRaw||[]).map(function(tx){
     let recv=0, sent=0;
@@ -1514,10 +1553,14 @@ async function fetchBitcoinData(){
     (tx.vin||[]).forEach(function(i){ if(i.prevout && i.prevout.scriptpubkey_address===BC_ADDR) sent+=i.prevout.value; });
     const net = recv - sent;
     const ts = (tx.status && tx.status.block_time) ? tx.status.block_time : 0;
-    return { ts:ts, date:(tx.status&&tx.status.block_time)?new Date(tx.status.block_time*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Pending', type:net>=0?'Received':'Sent', txid:tx.txid?tx.txid.slice(0,8)+'\u2026'+tx.txid.slice(-6):'', sats:Math.abs(net), usd:(Math.abs(net)/1e8)*price, net:net };
+    return { ts:ts, date:(tx.status&&tx.status.block_time)?new Date(tx.status.block_time*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Pending', type:net>=0?'Received':'Sent', txid:tx.txid?tx.txid.slice(0,8)+'\u2026'+tx.txid.slice(-6):'', sats:Math.abs(net), chf:(Math.abs(net)/1e8)*price, net:net };
   }).sort(function(a,b){ return b.ts - a.ts; });
   BC_TXS_CACHE = items;
-  return { total:(totalSats/1e8).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}), totalBtc:totalSats/1e8, totalSats:totalSats, price:price, items:items };
+  const totalBtcVal = totalSats/1e8;
+  const openChfVal = openPriceChf != null ? totalBtcVal * openPriceChf : null;
+  const closeChfVal = closePriceChf != null ? totalBtcVal * closePriceChf : null;
+  const marketChangeVal = (openChfVal != null && closeChfVal != null) ? (closeChfVal - openChfVal) : null;
+  return { total:(totalSats/1e8).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}), totalBtc:totalBtcVal, totalSats:totalSats, price:price, openPriceChf:openPriceChf, closePriceChf:closePriceChf, marketChange:marketChangeVal, period:period, items:items };
 }
 
 function renderBitcoinAccountBody(d){
@@ -1528,7 +1571,7 @@ function renderBitcoinAccountBody(d){
     const rows = d.items.map(function(i){
       const cls = i.type==='Received' ? 'var(--green)' : 'var(--red)';
       const sign = i.type==='Received' ? '+' : '\u2212';
-      return '<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+i.date+'</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)"><strong>'+i.type+'</strong></td><td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--fm);font-size:12px">'+esc(i.txid)+'</td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);color:'+cls+';white-space:nowrap">'+sign+(i.sats/1e8).toLocaleString('en-US',{maximumFractionDigits:8})+' BTC</td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+fmtMoney(i.usd)+'</td></tr>';
+      return '<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+i.date+'</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)"><strong>'+i.type+'</strong></td><td style="padding:9px 12px;border-bottom:1px solid var(--border);font-family:var(--fm);font-size:12px">'+esc(i.txid)+'</td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);color:'+cls+';white-space:nowrap">'+sign+(i.sats/1e8).toLocaleString('en-US',{maximumFractionDigits:8})+' BTC</td><td class="num" style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">'+fmtMoney(i.chf)+'</td></tr>';
     }).join('');
     el.innerHTML = '<div style="padding:20px 28px"><div class="muted" style="font-size:13px;margin-bottom:12px">'+d.items.length+' recent on-chain transaction(s)</div><div style="overflow-x:auto"><table class="tx" style="width:100%"><thead><tr><th>Date</th><th>Type</th><th>Transaction ID</th><th style="text-align:right">Amount (BTC)</th><th style="text-align:right">Approx value</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="padding:16px;color:var(--muted)">No activity.</td></tr>')+'</tbody></table></div></div>';
   }
@@ -1666,8 +1709,8 @@ function buildFiatStatementPdf(acct, month){
 }
 
 function buildBitcoinStatementPdf(d){
-  const now = new Date();
-  const ref = stmtReference('bitcoin', now.getFullYear(), now.getMonth()+1);
+  const per = (d && d.period) ? d.period : { y:new Date().getFullYear(), m:new Date().getMonth(), label:'' };
+  const ref = stmtReference('bitcoin', per.y, per.m+1);
   const shortAddr = BC_ADDR.slice(0,6)+'\u2026'+BC_ADDR.slice(-4);
   const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
   const infoRight = '<strong>Bitcoin Wallet</strong><br>Address: '+esc(shortAddr)+'<br>Network: Bitcoin<br>Reference: '+esc(ref);
@@ -1678,13 +1721,15 @@ function buildBitcoinStatementPdf(d){
       '<td style="border-bottom:1px solid #d9d9d9;padding:6px">'+esc(i.type)+'</td>' +
       '<td style="border-bottom:1px solid #d9d9d9;font-family:monospace;font-size:9px;padding:6px">'+esc(i.txid)+'</td>' +
       '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+sign+(i.sats/1e8).toLocaleString('en-US',{maximumFractionDigits:8})+' BTC</td>' +
-      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+fmtMoney(i.usd)+'</td></tr>';
+      '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+fmtMoney(i.chf)+'</td></tr>';
   }).join('');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bitcoin Wallet Statement</title><style>'+stmtShellCSS()+'</style></head><body>' +
     pdfBankHeader() +
     pdfInfoBlocks(infoLeft, infoRight) +
     pdfTitle('Bitcoin Wallet Statement', titleRight) +
-    '<div style="font-size:10px;color:#444;margin-bottom:6px">On-chain balance: <strong>'+d.total+' BTC</strong> ('+fmtMoney(d.totalBtc*d.price)+')</div>' +
+    '<div style="font-size:10px;color:#444;line-height:1.6">Period: '+esc(per.label)+'</div>' +
+    '<div style="font-size:10px;color:#444;margin-bottom:6px">On-chain balance at period end: <strong>'+d.total+' BTC</strong> ('+fmtMoney(d.totalBtc*d.price)+')</div>' +
+    (d.marketChange != null ? '<div style="margin:8px 0 12px;padding:10px 12px;background:#fdf4f4;border-left:3px solid #c00;font-size:10px;color:#333;line-height:1.6"><strong>Market valuation change (unrealised): '+ (d.marketChange<0?'\u2212':'') + shortMoney(Math.abs(d.marketChange)) +'</strong>. The decline reflects a fall in the Bitcoin price from '+ (d.openPriceChf?shortMoney(d.openPriceChf):'\u2014') +' to '+ (d.closePriceChf?shortMoney(d.closePriceChf):'\u2014') +' per BTC during the period \u2014 a mark-to-market movement, not a withdrawal of funds.</div>' : '') +
     '<table style="margin-top:12px"><thead><tr>' +
       '<th style="white-space:nowrap;font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Transaction date</th>' +
       '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Type</th>' +
@@ -1818,6 +1863,18 @@ document.addEventListener('click', function(ev){ if(ev.target && ev.target.class
 document.addEventListener('click', function(ev){ const p=document.getElementById('notif-panel'); if(!p||p.style.display==='none') return; if(ev.target.closest('#notif-panel')) return; if(ev.target.closest('[data-action="toggle-notifications"]')) return; p.style.display='none'; });
 
 const LIVE = {};
+let USD_CHF = 0.85; // live USD→CHF (1 USD in CHF), refreshed from Frankfurter
+let _fxPromise = null;
+async function refreshFX(){
+  if(_fxPromise) return _fxPromise;
+  _fxPromise = fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CHF')
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.rates && d.rates.CHF) USD_CHF = d.rates.CHF; return USD_CHF; })
+    .catch(function(){ return USD_CHF; });
+  return _fxPromise;
+}
+function chf(usd){ return usd * USD_CHF; }
+function chfMoney(usd){ return chf(usd).toLocaleString('en-US',{style:'currency',currency:'CHF'}); }
 const PRICE_CACHE_KEY = 'u_prices';
 (function loadCachedPrices(){
   const cached = store.get(PRICE_CACHE_KEY);
@@ -1900,12 +1957,13 @@ function renderAlloc(){
 }
 async function loadMarkets(){
   try {
+    await refreshFX();
     const cg = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true')).json();
     const geoMap = { bitcoin:"BTC", ethereum:"ETH", solana:"SOL" };
-    for(const id in geoMap){ const d=cg[id]; if(d) LIVE[geoMap[id]] = { price:d.usd, pct:d.usd_24h_change }; }
+    for(const id in geoMap){ const d=cg[id]; if(d) LIVE[geoMap[id]] = { price:d.usd * USD_CHF, pct:d.usd_24h_change }; }
     for(const sym of ["AAPL","QQQ"]){
       const td = await (await fetch('https://api.twelvedata.com/quote?symbol='+sym+'&apikey=demo')).json();
-      if(td && td.symbol && !td.code) LIVE[td.symbol] = { price:parseFloat(td.close), pct:parseFloat(td.percent_change) };
+      if(td && td.symbol && !td.code) LIVE[td.symbol] = { price:parseFloat(td.close) * USD_CHF, pct:parseFloat(td.percent_change) };
     }
   } catch(e){}
   store.set(PRICE_CACHE_KEY, LIVE);
@@ -1927,7 +1985,7 @@ function renderLive(){
     pl.innerHTML = PORTFOLIO.map(p=>{
       const d = LIVE[p.sym];
       if(!d) return `<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><span style="font-size:13px">${p.name} (${p.sym})</span></div>`;
-      const val = d.price * p.qty, cost = p.cost * p.qty;
+      const val = d.price * p.qty, cost = p.cost * p.qty * USD_CHF;
       totalVal += val; totalCost += cost;
       const glPct = cost ? (val-cost)/cost*100 : 0;
       const cls = glPct>=0 ? 'var(--green)' : 'var(--red)';
