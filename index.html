@@ -242,7 +242,7 @@ const INSIGHTS = [
   { id:"ma3", title:"Central banks pivot: what the cutting cycle means for allocations", category:"macro-strategy", author:"Priya Nair", read_minutes:5, featured:false, days_ago:15, summary:"Rate cuts are arriving unevenly across the G10." }
 ];
 
-const ACCOUNT = { num:"W7F-8842-019", name:"UBS Brokerage Account", currency:"USD" };
+const ACCOUNT = { num:"W7F-8842-019", name:"UBS Brokerage Account", currency:"CHF" };
 let TXS = [];
 
 /* ============ NAV ============ */
@@ -596,11 +596,11 @@ function pageDashboard(){
 }
 function pageEbank(tab){ const tabs=["home","accounts","activity","documents","banking","research","settings"]; if(!tabs.includes(tab)) tab="home"; const labels={"home":"My UBS","accounts":"Accounts","activity":"Activity","documents":"Documents","banking":"Banking & Cards","research":"Research","settings":"Settings"};
   return `<div class="ebank-shell"><div class="ebank-top"><div class="wrap"><a class="ebank-brand" href="#/ebanking/home"><img src="${UBS_LOGO}" alt="UBS"><span class="ebank-label">Online Services</span></a><div class="ebank-tabs">${tabs.map(t=>`<a href="#/ebanking/${t}" class="${t===tab?'active':''}">${labels[t]}</a>`).join('')}</div><div class="ebank-user"><span class="avatar">${state.name.trim()[0].toUpperCase()}</span><span class="uname">${esc(state.name)}</span><span style="position:relative;display:inline-flex;align-items:center"><button type="button" data-action="toggle-notifications" aria-label="Notifications" style="background:none;border:none;padding:4px 6px;cursor:pointer;position:relative;display:inline-flex;color:var(--charcoal)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:2.5px 5px;border-radius:10px">${NOTICES.length}</span></button><div id="notif-panel" style="display:none;position:absolute;top:calc(100% + 12px);right:0;width:400px;max-width:88vw;background:#fff;border:1px solid var(--border);box-shadow:0 14px 44px rgba(0,0,0,.18);z-index:300;text-align:left">${notifPanelHTML()}</div></span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span><a class="link-red" href="#" data-action="logout" style="font-size:13px">Log out</a></div></div></div><div class="ebank-body"><div class="wrap">${EBANK_CONTENT[tab]()}</div></div></div>`; }
-const usd = n => (n<0?'\u2212$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd = n => (n<0?'\u2212CHF ':'CHF ') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ACCTS = [
-  { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:33000000.00, type:"Brokerage" },
-  { key:"checking", name:"UBS Resource Management Account", num:"RMA-3311-092", bal:2340000.00, type:"Checking" },
-  { key:"savings", name:"NorseGuard Platinum", num:"SAV-7712-440", bal:57750000.00, type:"Savings" }
+  { key:"brokerage", name:"UBS Brokerage Account", num:"W7F-8842-019", bal:33000000.00, type:"Brokerage", opened:"June 14, 1997" },
+  { key:"checking", name:"UBS Resource Management Account", num:"RMA-3311-092", bal:2340000.00, type:"Checking", opened:"March 8, 1994" },
+  { key:"savings", name:"NorseGuard Platinum", num:"SAV-7712-440", bal:57750000.00, type:"Savings", opened:"September 22, 2001" }
 ];
 const BC_ADDR = "1LdRcdxfbSnmCYYNdeYpUnztiYzVfBEQeC";
 const BC_EXPLORER = "https://www.blockchain.com/explorer/addresses/btc/" + BC_ADDR;
@@ -878,7 +878,7 @@ async function loadBlockchainBalance(){
     const sats = (addr.chain_stats.funded_txo_sum||0) - (addr.chain_stats.spent_txo_sum||0);
     const btc = sats / 1e8;
     const usdVal = btc * parseFloat(price.data.amount);
-    el.innerHTML = `<div style="font-family:var(--fh);font-size:22px;line-height:1.2">${btc.toLocaleString('en-US',{minimumFractionDigits:8,maximumFractionDigits:8})} BTC</div><div class="muted" style="font-size:13px;margin-top:4px">≈ ${usdVal.toLocaleString('en-US',{style:'currency',currency:'USD'})}</div>`;
+    el.innerHTML = `<div style="font-family:var(--fh);font-size:22px;line-height:1.2">${btc.toLocaleString('en-US',{minimumFractionDigits:8,maximumFractionDigits:8})} BTC</div><div class="muted" style="font-size:13px;margin-top:4px">≈ ${usdVal.toLocaleString('en-US',{style:'currency',currency:'CHF'})}</div>`;
   } catch(e) {
     el.innerHTML = `<div style="font-family:var(--fh);font-size:22px">\u2014</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Live balance unavailable</div>`;
   } finally {
@@ -927,7 +927,7 @@ function stmtPeriod(){
   const f=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   return f(start) + ' to ' + f(end);
 }
-function stmtUSD(n){ return (n<0?'-':'') + '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function stmtUSD(n){ return (n<0?'-':'') + 'CHF ' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function stmtBtc(sats){ const b=sats/1e8; return (b<0?'-':'') + Math.abs(b).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}) + ' BTC'; }
 
 function stmtChrome(inner){
@@ -1251,7 +1251,7 @@ function acctOverviewBody(a, txs){
   const stats = [
     ['Available balance', acctMoney(a.bal)],
     ['Account type', esc(a.type)],
-    ['Currency', 'USD'],
+    ['Currency', 'CHF'],
     ['Number of holdings', a.key==='brokerage' ? '5 positions' : (a.key==='savings' ? '1 deposit' : 'Cash account')]
   ];
   return '<div style="padding:20px 28px 28px">' +
@@ -1262,9 +1262,9 @@ function acctOverviewBody(a, txs){
     '<div class="kv">' +
       '<b>Account number</b><span>'+esc(a.num)+'</span>' +
       '<b>Account type</b><span>'+esc(a.type)+'</span>' +
-      '<b>Currency</b><span>USD</span>' +
+      '<b>Currency</b><span>CHF</span>' +
       '<b>Routing number (ABA)</b><span>026-009-593</span>' +
-      '<b>Opened</b><span>March 14, 2011</span>' +
+      '<b>Opened</b><span>'+esc(a.opened)+'</span>' +
       '<b>Relationship banker</b><span>James Donahue</span>' +
     '</div>' +
     '<h3 style="margin:22px 0 10px;font-family:var(--fh);font-size:16px">Recent activity</h3>' +
@@ -1371,7 +1371,7 @@ function downloadAccountCSV(){
   let txs = key==='bitcoin' ? BC_TXS_CACHE : (ACCT_TXS[key] || TXS);
   let head, rows, filename;
   if(key==='bitcoin'){
-    head = 'Date,Type,Transaction ID,Amount (BTC),Approx value (USD)';
+    head = 'Date,Type,Transaction ID,Amount (BTC),Approx value (CHF)';
     rows = txs.map(t=>[t.date, t.type, t.txid, t.sats/1e8, t.usd.toFixed(2)].join(','));
     filename = 'bitcoin-activity.csv';
   } else {
@@ -1470,7 +1470,7 @@ function renderBitcoinAccountBody(d){
       '<div style="padding:20px 28px 28px">' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">' +
           '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">On-chain balance</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+d.total+' BTC</div></div>' +
-          '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Approx USD value</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+fmtMoney(d.totalBtc*d.price)+'</div></div>' +
+          '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Approx CHF value</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+fmtMoney(d.totalBtc*d.price)+'</div></div>' +
           '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Incoming transactions</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+d.items.filter(function(i){return i.net>=0;}).length+'</div></div>' +
           '<div style="border:1px solid var(--border);padding:14px;background:var(--bone)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Outgoing transactions</div><div style="font-family:var(--fh);font-size:18px;font-weight:700;margin-top:6px">'+d.items.filter(function(i){return i.net<0;}).length+'</div></div>' +
         '</div>' +
@@ -1478,7 +1478,7 @@ function renderBitcoinAccountBody(d){
         '<div class="kv">' +
           '<b>Address</b><span style="word-break:break-all;font-family:var(--fm);font-size:13px">'+esc(BC_ADDR)+'</span>' +
           '<b>Network</b><span>Bitcoin</span>' +
-          '<b>Currency</b><span>BTC / USD</span>' +
+          '<b>Currency</b><span>BTC / CHF</span>' +
           '<b>Data source</b><span>Public blockchain (Blockstream)</span>' +
           '<b>Explorer</b><span><a class="link-red" href="'+BC_EXPLORER+'" target="_blank" rel="noopener noreferrer">blockchain.com</a></span>' +
         '</div>' +
@@ -1501,7 +1501,7 @@ document.addEventListener('click', function(ev){
 /* ============ STATEMENT PDF EXPORT ============ */
 let STMT_KEY = null;
 let STMT_MONTH = null;
-function pdfUsd(n){ return (n<0?'\u2212':'') + '$' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pdfUsd(n){ return (n<0?'\u2212':'') + 'CHF ' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function pdfDateStr(){ return new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
 function stmtShellCSS(){
   return '@page { size: A4; margin: 18mm 16mm; }' +
@@ -1561,7 +1561,7 @@ function buildFiatStatementPdf(acct, month){
   }).join('');
 
   const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
-  const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(acct.num)+'<br>Currency: USD';
+  const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(acct.num)+'<br>Currency: CHF';
   const titleRight = 'Created on:<br>'+pdfDateStr();
 
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Account Statement - '+esc(acct.name)+'</title><style>'+stmtShellCSS()+'</style></head><body>' +
@@ -1575,7 +1575,7 @@ function buildFiatStatementPdf(acct, month){
         '<th style="width:47%;font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:left">Description</th>' +
         '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Debit</th>' +
         '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Credit</th>' +
-        '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Balance<br><span style="font-weight:400;color:#666">Valued in USD</span></th>' +
+        '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right;white-space:nowrap">Balance<br><span style="font-weight:400;color:#666">Valued in CHF</span></th>' +
       '</tr></thead>' +
       '<tbody>' +
         '<tr><td style="border-bottom:1px solid #999;padding:8px 6px"><strong>Closing balance</strong></td><td style="border-bottom:1px solid #999"></td><td style="border-bottom:1px solid #999"></td><td style="border-bottom:1px solid #999"></td><td style="border-bottom:1px solid #999;text-align:right;font-weight:700;white-space:nowrap">'+pdfUsd(close)+'</td></tr>' +
@@ -1758,12 +1758,12 @@ const MARKET_SYMBOLS = [
   { sym:"QQQ", name:"Invesco QQQ Trust", src:"twelve" }
 ];
 function fmtPct(p){ const v = Math.round(p*100)/100; return (v>=0?'+':'') + v.toFixed(2) + '%'; }
-function fmtMoney(n){ return n.toLocaleString('en-US',{style:'currency',currency:'USD'}); }
+function fmtMoney(n){ return n.toLocaleString('en-US',{style:'currency',currency:'CHF'}); }
 function shortMoney(n){
   const a = Math.abs(n);
-  if(a >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
-  if(a >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
-  if(a >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+  if(a >= 1e9) return 'CHF ' + (n/1e9).toFixed(2) + 'B';
+  if(a >= 1e6) return 'CHF ' + (n/1e6).toFixed(1) + 'M';
+  if(a >= 1e3) return 'CHF ' + (n/1e3).toFixed(1) + 'K';
   return fmtMoney(n);
 }
 const ALLOC_COLORS = { BTC:'#F7931A', ETH:'#627EEA', SOL:'#14F195', AAPL:'#9BA1A8', QQQ:'#E60000', CASH:'#c9ced4' };
