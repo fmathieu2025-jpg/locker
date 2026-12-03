@@ -963,32 +963,73 @@ const ACCT_TX_SPECS = {
   brokerage: {
     seed: 20261001,
     items: [
-      { desc:"Dividend from Apple Inc. (AAPL)",        ref:"DIV", dir: 1, base:13500,   jitter:1750 },
-      { desc:"Dividend from Invesco QQQ Trust",        ref:"DIV", dir: 1, base:23000,   jitter:2600 },
-      { desc:"U.S. Treasury coupon payment",           ref:"INT", dir: 1, base:18500,   jitter:1950 },
-      { desc:"Advisory fee",                           ref:"FEE", dir:-1, base:1450,    jitter:300 },
-      { desc:"Purchase of QQQ shares (market)",        ref:"TRD", dir:-1, base:300000,  jitter:96000 },
-      { desc:"Options settlement (covered calls)",     ref:"OPT", dir: 1, base:40000,   jitter:12000 },
-      { desc:"Family office liquidity transfer (in)",  ref:"WIR", dir: 1, base:950000,  jitter:305000 }
+      { desc:"Dividend — Apple Inc. (AAPL)", ref:"DIV", dir:1, base:13500, jitter:1750, count:1 },
+      { desc:"Dividend — Invesco QQQ Trust", ref:"DIV", dir:1, base:23000, jitter:2600, count:1 },
+      { desc:"Dividend — S&P 500 index fund", ref:"DIV", dir:1, base:12000, jitter:4000, count:2 },
+      { desc:"Dividend — international equity fund", ref:"DIV", dir:1, base:15000, jitter:5000, count:1 },
+      { desc:"Dividend — REIT fund", ref:"DIV", dir:1, base:11000, jitter:3500, count:1 },
+      { desc:"U.S. Treasury coupon payment", ref:"INT", dir:1, base:18500, jitter:1950, count:1 },
+      { desc:"Fixed income interest credit", ref:"INT", dir:1, base:9000, jitter:3000, count:2 },
+      { desc:"Advisory fee", ref:"FEE", dir:-1, base:1450, jitter:300, count:1 },
+      { desc:"Custody & safekeeping fee", ref:"FEE", dir:-1, base:850, jitter:200, count:1 },
+      { desc:"Trade commission", ref:"TRD", dir:-1, base:380, jitter:120, count:6 },
+      { desc:"Purchase — QQQ shares (market)", ref:"TRD", dir:-1, base:180000, jitter:60000, count:1 },
+      { desc:"Purchase — AAPL shares (market)", ref:"TRD", dir:-1, base:150000, jitter:50000, count:1 },
+      { desc:"Sale — covered call premium", ref:"OPT", dir:1, base:40000, jitter:12000, count:2 },
+      { desc:"Options assignment proceeds", ref:"OPT", dir:1, base:22000, jitter:8000, count:1 },
+      { desc:"Margin interest charge", ref:"INT", dir:-1, base:5500, jitter:1500, count:1 },
+      { desc:"Money market sweep (in)", ref:"SWP", dir:1, base:85000, jitter:25000, count:1 },
+      { desc:"Family office transfer (in)", ref:"WIR", dir:1, base:950000, jitter:305000, count:1 },
+      { desc:"Family office transfer (out)", ref:"WIR", dir:-1, base:600000, jitter:180000, count:1 },
+      { desc:"Tax withholding", ref:"TAX", dir:-1, base:6800, jitter:1800, count:1 },
+      { desc:"FX conversion (CHF)", ref:"FX", dir:-1, base:25000, jitter:9000, count:2 },
+      { desc:"Research subscription", ref:"SUB", dir:-1, base:900, jitter:300, count:1 },
     ]
   },
   checking: {
     seed: 20261002,
     items: [
-      { desc:"Wire transfer in (salary draw)",          ref:"WIR", dir: 1, base:125000, jitter:15000 },
-      { desc:"Credit card payment (UBS Visa Infinite)", ref:"CC",  dir:-1, base:76250,  jitter:14000 },
-      { desc:"Property management (Richmond residence)",ref:"PM",  dir:-1, base:32000,  jitter:5000 },
-      { desc:"Transfer from savings",                    ref:"XFR", dir: 1, base:200000, jitter:50000 },
-      { desc:"Charitable contribution",                  ref:"CHR", dir:-1, base:85000,  jitter:25000 },
-      { desc:"Utilities and household services",         ref:"UTL", dir:-1, base:9800,   jitter:2200 }
+      { desc:"Wire in — salary & director fees", ref:"WIR", dir:1, base:150000, jitter:40000, count:1 },
+      { desc:"Dividend & interest distribution (in)", ref:"DIV", dir:1, base:40000, jitter:15000, count:1 },
+      { desc:"Transfer from savings account", ref:"XFR", dir:1, base:60000, jitter:25000, count:1 },
+      { desc:"Debit card — groceries", ref:"DC", dir:-1, base:520, jitter:180, count:3 },
+      { desc:"Debit card — dining", ref:"DC", dir:-1, base:420, jitter:160, count:4 },
+      { desc:"Debit card — retail purchase", ref:"DC", dir:-1, base:850, jitter:400, count:3 },
+      { desc:"Debit card — travel & hotels", ref:"DC", dir:-1, base:2600, jitter:900, count:2 },
+      { desc:"Online purchase", ref:"DC", dir:-1, base:620, jitter:280, count:3 },
+      { desc:"ATM withdrawal", ref:"ATM", dir:-1, base:500, jitter:150, count:3 },
+      { desc:"Credit card payment (UBS Visa Infinite)", ref:"CC", dir:-1, base:42000, jitter:12000, count:1 },
+      { desc:"Electricity & gas bill", ref:"UTL", dir:-1, base:1600, jitter:500, count:1 },
+      { desc:"Broadband & telecom", ref:"UTL", dir:-1, base:240, jitter:80, count:1 },
+      { desc:"Digital subscription", ref:"SUB", dir:-1, base:140, jitter:50, count:3 },
+      { desc:"Property management (Richmond residence)", ref:"PM", dir:-1, base:32000, jitter:5000, count:1 },
+      { desc:"Household services & maintenance", ref:"SVC", dir:-1, base:1500, jitter:600, count:2 },
+      { desc:"Charitable contribution", ref:"CHR", dir:-1, base:25000, jitter:8000, count:1 },
+      { desc:"Transfer to brokerage account", ref:"XFR", dir:-1, base:50000, jitter:20000, count:1 },
+      { desc:"Transfer to savings account", ref:"XFR", dir:-1, base:40000, jitter:15000, count:1 },
+      { desc:"Wire transfer out", ref:"WIR", dir:-1, base:30000, jitter:10000, count:1 },
+      { desc:"Insurance premium", ref:"INS", dir:-1, base:6800, jitter:1800, count:1 },
     ]
   },
   savings: {
     seed: 20261003,
     items: [
-      { desc:"Monthly interest credited",               ref:"INT", dir: 1, base:14230, jitter:900 },
-      { desc:"Transfer to checking",                    ref:"XFR", dir:-1, base:200000,jitter:50000 },
-      { desc:"Certificate of deposit (renewal)",        ref:"CD",  dir: 1, base:500000,jitter:100000 }
+      { desc:"Client invoice payment (wire in)", ref:"WIR", dir:1, base:180000, jitter:60000, count:5 },
+      { desc:"Merchant settlement (card receipts)", ref:"STL", dir:1, base:45000, jitter:15000, count:7 },
+      { desc:"Monthly interest credited", ref:"INT", dir:1, base:14230, jitter:900, count:1 },
+      { desc:"Certificate of deposit maturity", ref:"CD", dir:1, base:500000, jitter:100000, count:1 },
+      { desc:"Vendor payment (wire out)", ref:"WIR", dir:-1, base:95000, jitter:35000, count:5 },
+      { desc:"Corporate card purchase", ref:"CC", dir:-1, base:8500, jitter:4000, count:8 },
+      { desc:"Payroll disbursement", ref:"PAY", dir:-1, base:280000, jitter:40000, count:2 },
+      { desc:"Office rent (Bahnhofstrasse)", ref:"RENT", dir:-1, base:60000, jitter:0, count:1 },
+      { desc:"Software subscription (SaaS)", ref:"SUB", dir:-1, base:2400, jitter:800, count:3 },
+      { desc:"Professional fees (legal & accounting)", ref:"PRF", dir:-1, base:45000, jitter:15000, count:1 },
+      { desc:"Utilities & telecom", ref:"UTL", dir:-1, base:3800, jitter:1200, count:2 },
+      { desc:"Insurance premium", ref:"INS", dir:-1, base:18000, jitter:4000, count:1 },
+      { desc:"Marketing & advertising", ref:"MKT", dir:-1, base:22000, jitter:8000, count:2 },
+      { desc:"Business travel expense", ref:"TRV", dir:-1, base:9500, jitter:3500, count:3 },
+      { desc:"Equipment purchase", ref:"EQ", dir:-1, base:75000, jitter:25000, count:1 },
+      { desc:"Charitable contribution", ref:"CHR", dir:-1, base:25000, jitter:10000, count:1 },
     ]
   }
 };
@@ -1009,9 +1050,12 @@ function buildTransactionData(){
       const m = totalM - y * 12;
       const daysIn = new Date(y, m + 1, 0).getDate();
       spec.items.forEach(function(s){
-        const day = Math.min(daysIn, Math.max(1, 2 + Math.floor(rnd() * 26)));
-        const amt = Math.round((s.base + rnd() * s.jitter) / 100) * 100;
-        raw.push({ y:y, m:m, day:day, desc:s.desc, ref:s.ref, amt:amt, dir:s.dir });
+        const n = s.count || 1;
+        for (let c = 0; c < n; c++) {
+          const day = Math.min(daysIn, Math.max(1, 2 + Math.floor(rnd() * 28)));
+          const amt = Math.round((s.base + rnd() * s.jitter) / 100) * 100;
+          raw.push({ y:y, m:m, day:day, desc:s.desc, ref:s.ref, amt:amt, dir:s.dir });
+        }
       });
     }
     raw.sort(function(a,b){ return (a.y*10000 + a.m*100 + a.day) - (b.y*10000 + b.m*100 + b.day); });
