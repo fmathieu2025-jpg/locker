@@ -930,17 +930,42 @@ function stmtPeriod(){
 function stmtUSD(n){ return (n<0?'-':'') + 'CHF ' + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function stmtBtc(sats){ const b=sats/1e8; return (b<0?'-':'') + Math.abs(b).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:8}) + ' BTC'; }
 
+function maskAcct(num){
+  if(!num) return num;
+  const s = String(num);
+  if(s.indexOf('\u2026') >= 0 || s.indexOf('\u2022') >= 0) return s;
+  const t = s.replace(/\s+/g, '');
+  if(t.length <= 6) return t;
+  return t.slice(0, 3) + '\u2022\u2022\u2022\u2022' + t.slice(-3);
+}
+function stmtReference(key, y, m){
+  const k = (key === 'bitcoin' || key === 'btc') ? 'BTC' : String(key).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  return 'STMT-' + k + '-' + y + pad2(m);
+}
+function watermarkBg(){
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260">' +
+    '<text x="160" y="100" text-anchor="middle" transform="rotate(-35 160 100)" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="8" fill="#8a8a8a" fill-opacity="0.12">UBS</text>' +
+    '<text x="160" y="140" text-anchor="middle" transform="rotate(-35 160 140)" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" letter-spacing="6" fill="#8a8a8a" fill-opacity="0.12">CONFIDENTIAL</text>' +
+    '</svg>';
+  return "url('data:image/svg+xml," + encodeURIComponent(svg) + "')";
+}
+
 function stmtChrome(inner){
   return `<div class="modal-overlay overlay-statement"><div class="modal" style="width:860px;max-width:96vw;max-height:92vh;overflow:auto;padding:0">
-    ${inner}
+    <div style="position:relative">
+      <div style="position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;background-image:${watermarkBg()};background-repeat:repeat"></div>
+      <div style="position:relative;z-index:1">${inner}</div>
+    </div>
     <div style="padding:0 42px 34px;display:flex;justify-content:flex-end;gap:12px"><button class="btn btn-outline" data-action="close-statement">Close</button><button class="btn btn-primary" onclick="downloadStatementPDF()">Download PDF</button></div>
   </div></div>`;
 }
-function stmtHeader(acct, rightExtra, periodStr){
+function stmtHeader(acct, rightExtra, periodStr, ref){
+  const mask = maskAcct(acct.num);
+  const refHtml = ref ? `<div style="font-size:13px;color:var(--muted);margin-top:2px">Reference&nbsp;<span style="font-family:var(--fm)">${esc(ref)}</span></div>` : '';
   return `<div style="padding:34px 42px 22px;border-bottom:3px solid #0B0C0E">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap">
-      <div><img src="${UBS_LOGO}" alt="UBS" style="height:26px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver);margin-top:10px">UBS Switzerland AG</div><h2 style="font-family:var(--fh);font-size:23px;font-weight:700;margin-top:14px">${esc(acct.name)}</h2><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(acct.num)}</div>${rightExtra||''}</div>
-      <div style="text-align:right"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Account Statement</div><div style="font-size:13px;color:var(--muted);margin-top:10px">Period<br><span style="color:var(--obsidian)">${periodStr||stmtPeriod()}</span></div><div style="font-size:13px;color:var(--muted);margin-top:10px">Generated<br><span style="color:var(--obsidian)">${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span></div></div>
+      <div><img src="${UBS_LOGO}" alt="UBS" style="height:26px"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver);margin-top:10px">UBS Switzerland AG</div><h2 style="font-family:var(--fh);font-size:23px;font-weight:700;margin-top:14px">${esc(acct.name)}</h2><div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(mask)}</div>${refHtml}${rightExtra||''}</div>
+      <div style="text-align:right"><div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Account Statement</div><div style="font-size:13px;color:var(--muted);margin-top:10px">Period<br><span style="color:var(--obsidian)">${periodStr||stmtPeriod()}</span></div><div style="font-size:13px;color:var(--muted);margin-top:10px">Generated<br><span style="color:var(--obsidian)">${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span></div><div style="font-size:12px;color:var(--silver);margin-top:12px">Page 1 of 1</div></div>
     </div></div>`;
 }
 function stmtSummary(cells){
@@ -952,7 +977,7 @@ function stmtTable(heads, rows){
   return `<div style="padding:16px 42px 24px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px"><thead><tr>${heads.map(h=>`<th style="text-align:${h.a||'left'};padding:10px 12px;border-bottom:2px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--silver);white-space:nowrap">${h.t}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function stmtFooter(extra){
-  return `<div style="padding:20px 42px 30px;border-top:1px solid var(--border);font-size:11px;line-height:1.6;color:var(--silver)">${extra||''}</div>`;
+  return `<div style="padding:20px 42px 30px;border-top:1px solid var(--border);font-size:11px;line-height:1.6;color:var(--silver)">${extra||''}<div style="margin-top:8px">Generated electronically. Signature not required.</div></div>`;
 }
 
 /* ============ TRANSACTION DATA (12 months, busy, reconciling) ============ */
@@ -1181,7 +1206,7 @@ function renderFiatStatement(acct, month){
     const sign = t.dir>0 ? '+' : '\u2212';
     return `<tr><td style="padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)">${t.d}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border)">${esc(t.desc)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);color:${cls};white-space:nowrap">${sign}${stmtUSD(t.amt)}</td><td style="padding:9px 12px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--fm);white-space:nowrap">${stmtUSD(run)}</td></tr>`;
   });
-  return stmtHeader(acct, null, month.range)
+  return stmtHeader(acct, null, month.range, stmtReference(acct.key, month.y, month.m))
     + stmtSummary([["Opening balance",stmtUSD(open)],["Total credits",stmtUSD(credits)],["Total debits",stmtUSD(debits)],["Closing balance",stmtUSD(close)]])
     + stmtTable([{t:'Date'},{t:'Description'},{t:'Amount',a:'right'},{t:'Balance',a:'right'}], rows)
     + stmtFooter();
@@ -1230,7 +1255,8 @@ async function renderBitcoinStatement(){
     });
     const sub = l => '<div style="font-size:11px;color:var(--muted);font-weight:400;margin-top:2px">'+l+'</div>';
     const extra = `<p style="margin-top:4px">Bitcoin balances and activity are sourced from the public blockchain for address <span style="font-family:var(--fm)">${BC_ADDR}</span>. <a class="link-red" href="${BC_EXPLORER}" target="_blank" rel="noopener noreferrer">View on blockchain.com ${ARROW}</a></p>`;
-    const shell = stmtHeader(acct)
+    const now = new Date();
+    const shell = stmtHeader(acct, null, null, stmtReference('bitcoin', now.getFullYear(), now.getMonth()+1))
       + stmtSummary([
           ["Opening balance", stmtBtc(openSats)+sub(usdLabel(openSats))],
           ["Total received", '<span style="color:var(--green)">'+stmtBtc(credits)+'</span>'+sub(usdLabel(credits))],
@@ -1550,7 +1576,7 @@ function pdfDateStr(){ return new Date().toLocaleDateString('en-US',{month:'long
 function stmtShellCSS(){
   return '@page { size: A4; margin: 18mm 16mm; }' +
     '* { box-sizing:border-box; margin:0; padding:0; }' +
-    'body { font-family:-apple-system, "Segoe UI", Arial, Helvetica, sans-serif; color:#111; font-size:11px; line-height:1.5; -webkit-print-color-adjust:exact; print-color-adjust:exact; }' +
+    'body { font-family:-apple-system, "Segoe UI", Arial, Helvetica, sans-serif; color:#111; font-size:11px; line-height:1.5; -webkit-print-color-adjust:exact; print-color-adjust:exact; background-image:'+watermarkBg()+'; background-repeat:repeat; }' +
     'table { width:100%; border-collapse:collapse; }';
 }
 function pdfBankHeader(){
@@ -1560,8 +1586,8 @@ function pdfBankHeader(){
       '<div><strong>UBS Switzerland AG</strong></div>' +
       '<div>Bahnhofstrasse 45</div>' +
       '<div>8001 Zürich, Switzerland</div>' +
-      '<div>www.ubs.com/us</div>' +
-      '<div>For enquiries: +1-800-762-1000</div>' +
+      '<div>www.ubs.com</div>' +
+      '<div>For enquiries: +41 44 234 11 11</div>' +
     '</div></div>';
 }
 function pdfInfoBlocks(leftHtml, rightHtml){
@@ -1586,6 +1612,13 @@ function pdfSummaryFooter(open, debits, credits, close){
     '</div></div>';
 }
 
+function pdfStatementFooter(ref){
+  return '<div style="margin-top:24px;padding-top:10px;border-top:1px solid #ccc;font-size:9px;color:#666;line-height:1.6;display:flex;justify-content:space-between">' +
+    '<div>Generated electronically. Signature not required.</div>' +
+    '<div style="text-align:right">' + (ref ? ('Reference: '+esc(ref)+'<br>') : '') + 'Page 1 of 1</div>' +
+  '</div>';
+}
+
 function buildFiatStatementPdf(acct, month){
   const s = stmtForMonth(acct.key, month.y, month.m);
   const txs = s.txs;
@@ -1604,8 +1637,9 @@ function buildFiatStatementPdf(acct, month){
       '<td style="border-bottom:1px solid #d9d9d9;text-align:right;white-space:nowrap;padding:6px">'+pdfUsd(run)+'</td></tr>';
   }).join('');
 
+  const ref = stmtReference(acct.key, month.y, month.m);
   const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
-  const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(acct.num)+'<br>Currency: CHF';
+  const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(maskAcct(acct.num))+'<br>Currency: CHF<br>Reference: '+esc(ref);
   const titleRight = 'Created on:<br>'+pdfDateStr();
 
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Account Statement - '+esc(acct.name)+'</title><style>'+stmtShellCSS()+'</style></head><body>' +
@@ -1627,12 +1661,16 @@ function buildFiatStatementPdf(acct, month){
       '</tbody>' +
     '</table>' +
     pdfSummaryFooter(open, debits, credits, close) +
+    pdfStatementFooter(ref) +
   '</body></html>';
 }
 
 function buildBitcoinStatementPdf(d){
+  const now = new Date();
+  const ref = stmtReference('bitcoin', now.getFullYear(), now.getMonth()+1);
+  const shortAddr = BC_ADDR.slice(0,6)+'\u2026'+BC_ADDR.slice(-4);
   const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
-  const infoRight = '<strong>Bitcoin Wallet</strong><br>Address: '+esc(BC_ADDR)+'<br>Network: Bitcoin';
+  const infoRight = '<strong>Bitcoin Wallet</strong><br>Address: '+esc(shortAddr)+'<br>Network: Bitcoin<br>Reference: '+esc(ref);
   const titleRight = 'Created on:<br>'+pdfDateStr();
   const rows = d.items.map(function(i){
     const sign = i.type==='Received' ? '+' : '\u2212';
@@ -1655,6 +1693,7 @@ function buildBitcoinStatementPdf(d){
       '<th style="font-weight:400;font-size:10px;color:#444;border-bottom:1.5px solid #333;padding:6px;text-align:right">Approx value</th>' +
     '</tr></thead><tbody>' + (rows || '<tr><td colspan="5" style="padding:6px">No transactions.</td></tr>') + '</tbody></table>' +
     '<div style="font-size:9px;color:#666;margin-top:16px;line-height:1.5">Balances and activity are sourced from the public Bitcoin blockchain for address '+esc(BC_ADDR)+'.</div>' +
+    pdfStatementFooter(ref) +
   '</body></html>';
 }
 
