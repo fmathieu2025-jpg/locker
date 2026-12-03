@@ -715,6 +715,104 @@ function toggleNotifications(){
   if(!p) return;
   p.style.display = p.style.display==='none' ? 'block' : 'none';
 }
+/* ============ FINANCIAL ADVISOR (James Donahue) ============ */
+const ADVISOR_PHOTO = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=200&auto=format&fit=crop&crop=faces";
+let ADV_SCHED = { day:null, pending:null, booked:{} };
+function advisorImgFallback(img){
+  img.onerror = null;
+  const s = document.createElement('span');
+  s.textContent = 'JD';
+  s.style.cssText = 'width:70px;height:70px;border-radius:50%;background:#E60000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;flex-shrink:0';
+  img.replaceWith(s);
+}
+function advisorCard(){
+  return `<h2 class="h" style="margin-top:28px">Your Financial Advisor</h2>
+  <div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">
+    <div style="height:58px;background:linear-gradient(120deg,#0B0C0E,#3a3431 55%,#8A1C24)"></div>
+    <div style="padding:0 20px 22px;margin-top:-36px">
+      <img src="${ADVISOR_PHOTO}" alt="James Donahue" onerror="advisorImgFallback(this)" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#e7e4dd;box-shadow:0 2px 10px rgba(0,0,0,.18)">
+      <div style="margin-top:10px"><strong style="font-size:16px;font-family:var(--fh);font-weight:400">James Donahue</strong><div style="font-size:12px;color:var(--muted);margin-top:2px">Executive Director · Senior Wealth Management Advisor</div></div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);line-height:1.8">
+        <div style="display:flex;gap:8px"><span style="flex:0 0 52px;color:var(--silver)">Office</span><span style="color:var(--charcoal)">Bahnhofstrasse 45, 8001 Zürich, Switzerland</span></div>
+        <div style="display:flex;gap:8px"><span style="flex:0 0 52px;color:var(--silver)">Phone</span><a href="tel:+41442343010" style="color:var(--charcoal)">+41 44 234 30 10</a></div>
+        <div style="display:flex;gap:8px"><span style="flex:0 0 52px;color:var(--silver)">Email</span><a href="mailto:james.donahue@ubs.com" style="color:var(--charcoal)">james.donahue@ubs.com</a></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="btn btn-primary btn-sm" data-action="message-advisor">Message</button>
+        <button class="btn btn-outline btn-sm" data-action="schedule-meeting">Schedule a meeting</button>
+      </div>
+    </div>
+  </div>`;
+}
+function zurichOffsetMs(){
+  const d = new Date();
+  const utc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
+  const s = new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Zurich',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(d);
+  const m = s.match(/(\d{2})\/(\d{2})\/(\d{4}), (\d{2}):(\d{2}):(\d{2})/);
+  if(!m) return 0;
+  return Date.UTC(+m[3], +m[1]-1, +m[2], +m[4], +m[5], +m[6]) - utc;
+}
+function zurichNow(){ return new Date(Date.now() + zurichOffsetMs()); }
+function ymdOf(dt){ return dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate()); }
+function advisorDays(n){
+  const cur = zurichNow(); const out = [];
+  let d = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate());
+  while(out.length < n){ const w = d.getDay(); if(w!==0 && w!==6) out.push(new Date(d.getTime())); d.setDate(d.getDate()+1); }
+  return out;
+}
+function advisorSlots(){ const out = []; for(let h=9; h<=16; h++){ for(const m of [0,30]){ out.push(pad2(h)+':'+(m===0?'00':'30')); } } return out; }
+function advisorDayLabel(ymd){
+  const p = ymd.split('-').map(Number);
+  return new Date(p[0], p[1]-1, p[2]).toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
+}
+function slotAheadMin(ymd, hm){
+  const now = zurichNow();
+  if(ymd !== ymdOf(now)) return 9999;
+  const p = hm.split(':').map(Number);
+  return (p[0]*60+p[1]) - (now.getHours()*60 + now.getMinutes());
+}
+function advisorSlotBlocked(ymd, hm){
+  if(hm==='12:00' || hm==='12:30') return true;
+  const s = ymd+' '+hm; let h = 0;
+  for(let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i))>>>0; }
+  return h % 4 === 0 || h % 13 === 0;
+}
+function openScheduleModal(){
+  const days = advisorDays(6);
+  ADV_SCHED.day = ymdOf(days[0]);
+  ADV_SCHED.pending = null;
+  $('#modal-root').innerHTML = `<div class="modal-overlay" data-action="close-schedule"><div class="modal" style="width:680px;max-width:96vw;max-height:92vh;overflow:auto;padding:0" onclick="event.stopPropagation()">
+    <div style="padding:20px 24px 16px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><strong style="font-size:16px">Schedule a meeting</strong><div class="muted" style="font-size:12px;margin-top:2px">with James Donahue</div></div><button class="btn btn-outline btn-sm" data-action="close-schedule">Close</button></div><div class="muted" style="font-size:11px;margin-top:10px">Europe/Zurich · business hours 09:00–17:00 · 30 minute meetings</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:16px 24px 8px;border-bottom:1px solid var(--border)">${days.map(function(d){ const ymd=ymdOf(d); const sel=ymd===ADV_SCHED.day; return `<button type="button" data-action="advisor-day" data-ymd="${ymd}" style="flex:1 1 auto;min-width:96px;padding:9px 10px;border:1px solid ${sel?'var(--red)':'var(--border)'};background:${sel?'#fff0f0':'#fff'};color:${sel?'var(--red)':'var(--charcoal)'};font-weight:${sel?'600':'400'};font-size:12px;border-radius:4px;cursor:pointer;font-family:inherit;white-space:nowrap">${advisorDayLabel(ymd)}</button>`; }).join('')}</div>
+    <div id="advisor-slots" style="padding:12px 24px 26px"></div>
+  </div></div>`;
+  renderAdvisorSlots();
+}
+function renderAdvisorSlots(){
+  const box = document.getElementById('advisor-slots'); if(!box) return;
+  const ymd = ADV_SCHED.day;
+  let bar = '';
+  if(ADV_SCHED.pending && ADV_SCHED.pending.ymd === ymd){
+    bar = `<div style="margin-bottom:14px;padding:12px 14px;background:#fff7f4;border:1px solid #e0b45c;border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-size:13px"><strong>${advisorDayLabel(ymd)} at ${ADV_SCHED.pending.hm}</strong><span class="muted" style="margin-left:6px">30 minutes · Europe/Zurich</span></div><div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm" data-action="schedule-cancel">Back</button><button class="btn btn-primary btn-sm" data-action="schedule-confirm">Confirm</button></div></div>`;
+  }
+  const grid = advisorSlots().map(function(hm){
+    const isBooked = !!ADV_SCHED.booked[ymd+' '+hm] || advisorSlotBlocked(ymd, hm);
+    const tooSoon = slotAheadMin(ymd, hm) < 180;
+    const disabled = isBooked || tooSoon;
+    let sty = 'border:1px solid var(--border);background:#fff;cursor:pointer;';
+    if(isBooked) sty = 'border:1px solid #e6e4dd;background:#f0eee8;color:#bfbbb0;cursor:not-allowed;text-decoration:line-through;';
+    else if(tooSoon) sty = 'border:1px solid #e6e4dd;background:#faf9f6;color:#c6c2b8;cursor:not-allowed;';
+    const active = ADV_SCHED.pending && ADV_SCHED.pending.ymd===ymd && ADV_SCHED.pending.hm===hm;
+    if(active) sty = 'border:1px solid var(--red);background:#fff0f0;color:var(--red);font-weight:600;cursor:pointer;';
+    const action = disabled ? '' : `data-action="book-slot" data-hm="${hm}"`;
+    return `<button type="button" ${action} style="padding:10px 6px;font-size:13px;border-radius:4px;font-family:inherit;${sty}">${hm}</button>`;
+  }).join('');
+  box.innerHTML = bar + `<div style="font-size:11px;color:var(--muted);margin-bottom:10px">${advisorDayLabel(ymd)} · available times</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${grid}</div>`;
+}
+function openAdvisorMessage(){
+  $('#modal-root').innerHTML = `<div class="modal-overlay" data-action="close-notice"><div class="modal" style="width:520px;max-width:94vw" onclick="event.stopPropagation()"><h3 style="margin:0">Message James Donahue</h3><p class="muted" style="font-size:12px;margin-top:6px">Send a secure message to your relationship banker. He typically replies within one business day.</p><form id="advisor-msg-form" style="margin-top:16px"><div class="field"><label>Subject</label><input class="input" name="subject" placeholder="Account review update"></div><div class="field"><label>Message</label><textarea class="input" name="adbody" rows="5" style="resize:vertical" placeholder="Write your message…"></textarea></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button type="button" class="btn btn-outline" data-action="close-notice">Cancel</button><button type="submit" class="btn btn-primary">Send</button></div></form></div></div>`;
+  setTimeout(function(){ const s = document.querySelector('#advisor-msg-form input[name="subject"]'); if(s) s.focus(); }, 0);
+}
 function accountsList(){
   const accRows = ACCTS.map(a=>`<div style="display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--border)"><span class="badge neutral" style="flex-shrink:0">${a.type}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${a.name}</div><div class="muted" style="font-size:12px;margin-top:1px">${a.num}</div></div><div style="text-align:right;font-family:var(--fh);font-size:18px;font-weight:600;white-space:nowrap;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div>`).join('');
   const short = BC_ADDR.slice(0,6) + '…' + BC_ADDR.slice(-4);
@@ -758,7 +856,7 @@ const EBANK_CONTENT = {
       <h2 class="h">Quick actions</h2><div class="iconrail" style="margin-top:12px">${[["Transfer money","Transfer"],["Deposit a check","Deposit"],["Pay a bill","Bill pay"],["Send with Zelle","Zelle"],["Trade","Place a trade"],["Link outside accounts","My Total Picture"]].map(a=>`<button class="rail-item" style="border:none;background:none;font-family:var(--fb);text-align:left;color:var(--muted);opacity:.65;cursor:not-allowed" data-action="restricted-tx" title="Transactions unavailable">${a[0]}</button>`).join('')}</div>
       <h2 class="h" style="margin-top:28px">Messages</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${MESSAGES.map(m=>`<div style="padding:13px 20px;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;gap:12px"><strong style="font-size:14px">${m.subject}</strong><span class="muted" style="font-size:12px;white-space:nowrap">${m.time}</span></div><div class="muted" style="font-size:13px;margin-top:3px">${m.preview}</div></div>`).join('')}<div style="padding:12px 20px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Compose message (demo)">Compose message</button></div></div>
       <h2 class="h" style="margin-top:28px">Pending actions</h2><div class="section-card" style="margin-top:12px">${[["Quarterly statement","Ready to review"],["Corporate action","Dividend reinvestment"],["Open order","Limit order expires in 2 days"]].map(t=>`<div class="row"><div style="flex:1"><strong>${t[0]}</strong><div class="muted" style="font-size:12px;margin-top:2px">${t[1]}</div></div><span style="color:var(--red);font-size:12px;font-weight:600">To-do</span></div>`).join('')}</div>
-      <h2 class="h" style="margin-top:28px">Your Financial Advisor</h2><div class="section-card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600">JD</span><div><strong>James Donahue</strong><div class="muted" style="font-size:12px;margin-top:2px">Senior Wealth Management Advisor \u00b7 New York</div><div class="muted" style="font-size:12px;margin-top:2px">(212) 555-0148</div></div></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-primary btn-sm" data-action="toast" data-msg="Message your advisor (demo)">Message</button><button class="btn btn-outline btn-sm" data-action="toast" data-msg="Schedule a meeting (demo)">Schedule</button></div></div>
+      ${advisorCard()}
     </div><div>
       <h2 class="h">Asset allocation</h2><div class="section-card" style="margin-top:12px">${ALLOC.map(a=>`<div style="margin-bottom:14px"><div class="row" style="padding:0 0 6px;border:none"><span style="font-size:13px">${a[0]}</span><strong style="font-size:13px">${a[1]}%</strong></div><div style="height:8px;background:var(--bone);border-radius:2px"><div style="width:${a[1]}%;height:100%;background:${a[2]};border-radius:2px"></div></div></div>`).join('')}</div>
       <h2 class="h" style="margin-top:28px">Markets</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div id="markets-list" style="padding:4px 20px">Loading live markets…</div><a class="link-red" style="display:inline-block;margin:12px 20px;font-size:13px" href="#/ebanking/research">View research</a></div>
@@ -1544,6 +1642,13 @@ document.addEventListener('click', function(ev){
     case 'view-notice': openNoticeModal(id); break;
     case 'download-notice': downloadNoticePdf(id); break;
     case 'close-notice': $('#modal-root').innerHTML=''; break;
+    case 'message-advisor': openAdvisorMessage(); break;
+    case 'schedule-meeting': openScheduleModal(); break;
+    case 'close-schedule': $('#modal-root').innerHTML=''; break;
+    case 'advisor-day': ADV_SCHED.day=t.getAttribute('data-ymd'); ADV_SCHED.pending=null; renderAdvisorSlots(); break;
+    case 'book-slot': ADV_SCHED.pending={ymd:ADV_SCHED.day, hm:t.getAttribute('data-hm')}; renderAdvisorSlots(); break;
+    case 'schedule-cancel': ADV_SCHED.pending=null; renderAdvisorSlots(); break;
+    case 'schedule-confirm': { const p=ADV_SCHED.pending; if(p){ ADV_SCHED.booked[p.ymd+' '+p.hm]=true; $('#modal-root').innerHTML=''; toast('Meeting confirmed with James Donahue on '+advisorDayLabel(p.ymd)+' at '+p.hm+' (Europe/Zurich).'); } break; }
     case 'toast': toast(msg||'Done'); break;
   }
 });
@@ -1558,6 +1663,7 @@ document.addEventListener('submit', function(ev){
   else if(f.getAttribute('data-portal')==='question'){ ev.preventDefault(); const ans=(f.answer.value||'').trim(); if(ans.toLowerCase()!==SECURITY_ANSWER.toLowerCase()){ renderPortal('That answer is incorrect. Please try again.'); return; } state.signedIn=true; state.name=nameFromEmail(PORTAL.email); persist(); toast('Signed in'); go('#/ebanking/home'); }
   else if(f.getAttribute('data-acct-request')){ ev.preventDefault(); ACCT_MODAL.request=false; renderAccountModal(); toast('Statement request received. A confirmation has been sent to your email on file.'); }
   else if(f.querySelector('[name="txq"]')){ ev.preventDefault(); state.tx.q=f.txq.value; render(); }
+  else if(f.id==='advisor-msg-form'){ ev.preventDefault(); $('#modal-root').innerHTML=''; toast('Message sent to James Donahue.'); }
 });
 function signIn(f){ const mode=f.getAttribute('data-mode'); const name = mode==='signup'?(f.first.value+' '+f.last.value).trim():USER_NAME; state.signedIn=true; state.name=name||USER_NAME; persist(); toast(mode==='signup'?'Account created — welcome':'Signed in'); go('#/ebanking/home'); }
 function openNoteDialog(id){ const n=id?state.notes.find(x=>x.id===id):null;
