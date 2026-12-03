@@ -889,13 +889,13 @@ const ALLOC = [["Bitcoin",73,"#F7931A"],["Public equities",15,"#E60000"],["Digit
 const EBANK_CONTENT = {
   home(){ return `
     <div class="row" style="padding:0 0 8px;border:none"><div><h1 style="font-family:var(--fh);font-size:30px;">Good day, ${esc(state.name)}</h1></div><span style="color:var(--muted);font-size:13px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</span></div>
-    <div class="section-card" style="margin-top:16px;background:var(--obsidian);color:#fff;border:none"><div class="row" style="border:none;padding:0"><div><div style="font-size:13px;color:#B5BBC2">Total net worth</div><div id="networth-value" style="font-family:var(--fh);font-size:40px;margin-top:4px">—</div><div style="font-size:13px;color:#6fbf8a;margin-top:6px">+9.8% this quarter</div></div><div style="text-align:right;color:#B5BBC2;font-size:13px">As of ${new Date().toLocaleDateString('en-US')}</div></div></div>
+    <div class="section-card" style="margin-top:16px;background:var(--obsidian);color:#fff;border:none"><div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap"><div style="min-width:240px"><div style="font-size:13px;color:#B5BBC2">Total net worth</div><div id="networth-value" style="font-family:var(--fh);font-size:40px;margin-top:4px">—</div><div id="networth-sub" style="font-size:13px;color:#B5BBC2;margin-top:10px">Loading portfolio…</div><div style="font-size:12px;color:#6b7280;margin-top:8px">As of ${new Date().toLocaleDateString('en-US')}</div></div><div style="display:flex;gap:26px;align-items:center;flex:1;min-width:360px"><div id="alloc-donut"></div><div id="alloc-legend" style="flex:1;min-width:220px"></div></div></div></div>
     <div class="section-card" style="margin-top:16px;background:#fff7f4;border:1px solid #e0b45c;border-left:4px solid #E60000"><div style="display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div style="font-weight:700;color:#b00000;font-size:15px">Account Restricted &mdash; Pending IRS Inquiry</div><div style="font-size:13px;color:#5a6169;margin-top:6px;line-height:1.55">Transactions are temporarily unavailable while your accounts are under review. You can still sign in to view your balances. Please contact support for more information.</div></div><button class="btn btn-primary" data-action="open-support" style="flex-shrink:0">Support</button></div></div>
     <h2 class="h" style="margin-top:28px">Accounts</h2>
     <div class="grid4" style="margin-top:16px">${ACCTS.map(a=>`<div class="card" data-action="account" data-id="${a.key}" style="cursor:pointer"><div class="body"><span class="badge neutral">${a.type}</span><h3 style="margin-top:10px">${a.name}</h3><div class="muted" style="font-size:12px;margin-top:2px">${a.num}</div><div style="font-family:var(--fh);font-size:22px;margin-top:12px;color:${a.bal<0?'var(--red)':'var(--charcoal)'}">${state.showBalances?usd(a.bal):'••••••'}</div></div></div>`).join('')}${blockchainCard()}</div>
     <h2 class="h" style="margin-top:28px">Investments</h2>
     <div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:13px">Total portfolio value</span><strong id="portfolio-value" style="font-family:var(--fh);font-size:20px">—</strong></div><div id="portfolio-list"></div></div>
-    <h2 class="h" style="margin-top:28px">Net worth trend</h2><div class="section-card" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Combined cash and deposit balances across your accounts over the last 12 months</div>${networthChartSVG()}</div>
+    <h2 class="h" style="margin-top:28px">Balance trend</h2><div class="section-card" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Combined checking, savings and brokerage balances over the last 12 months</div>${networthChartSVG()}</div>
     ${advisorCard()}
     <div class="ebank-grid" style="margin-top:28px"><div>
       <h2 class="h">Quick actions</h2><div class="iconrail" style="margin-top:12px">${[["Transfer money","Transfer"],["Deposit a check","Deposit"],["Pay a bill","Bill pay"],["Send with Zelle","Zelle"],["Trade","Place a trade"],["Link outside accounts","My Total Picture"]].map(a=>`<button class="rail-item" style="border:none;background:none;font-family:var(--fb);text-align:left;color:var(--muted);opacity:.65;cursor:not-allowed" data-action="restricted-tx" title="Transactions unavailable">${a[0]}</button>`).join('')}</div>
@@ -903,7 +903,7 @@ const EBANK_CONTENT = {
       <h2 class="h" style="margin-top:28px">Pending actions</h2><div class="section-card" style="margin-top:12px">${[["Quarterly statement","Ready to review"],["Corporate action","Dividend reinvestment"],["Open order","Limit order expires in 2 days"]].map(t=>`<div class="row"><div style="flex:1"><strong>${t[0]}</strong><div class="muted" style="font-size:12px;margin-top:2px">${t[1]}</div></div><span style="color:var(--red);font-size:12px;font-weight:600">To-do</span></div>`).join('')}</div>
       ${upcomingMeetings()}
     </div><div>
-      <h2 class="h">Asset allocation</h2><div class="section-card" style="margin-top:12px">${ALLOC.map(a=>`<div style="margin-bottom:14px"><div class="row" style="padding:0 0 6px;border:none"><span style="font-size:13px">${a[0]}</span><strong style="font-size:13px">${a[1]}%</strong></div><div style="height:8px;background:var(--bone);border-radius:2px"><div style="width:${a[1]}%;height:100%;background:${a[2]};border-radius:2px"></div></div></div>`).join('')}</div>
+      <h2 class="h">Asset allocation</h2><div class="section-card" style="margin-top:12px"><div id="alloc-list-side" style="min-height:80px;color:var(--muted);font-size:13px">Loading…</div></div>
       <h2 class="h" style="margin-top:28px">Markets</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden"><div id="markets-list" style="padding:4px 20px">Loading live markets…</div><a class="link-red" style="display:inline-block;margin:12px 20px;font-size:13px" href="#/ebanking/research">View research</a></div>
       <h2 class="h" style="margin-top:28px">Investment insights</h2><div class="section-card" style="margin-top:12px;padding:0;overflow:hidden">${INSIGHTS.slice(0,3).map(i=>`<a href="#/insights/${i.id}" style="display:block;padding:14px 20px;border-bottom:1px solid var(--border)"><strong style="font-size:14px">${esc(i.title)}</strong><div class="muted" style="font-size:12px;margin-top:4px">${CATEGORY_LABELS[i.category]} \u00b7 ${i.read_minutes} min read</div></a>`).join('')}</div>
       ${securitySection()}
@@ -1092,7 +1092,7 @@ function networthMonthData(){
 }
 function networthChartSVG(){
   const data = networthMonthData();
-  const W = 560, H = 180, L = 8, R = 8, T = 18, B = 26;
+  const W = 560, H = 200, L = 62, R = 12, T = 22, B = 32;
   const innerW = W - L - R, innerH = H - T - B;
   const vals = data.map(function(d){ return d.v; });
   const max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
@@ -1101,15 +1101,27 @@ function networthChartSVG(){
   const Y = function(v){ return T + innerH * (1 - (v - min) / span); };
   const pts = data.map(function(d, i){ return X(i).toFixed(1) + ',' + Y(d.v).toFixed(1); }).join(' ');
   const baseline = (T + innerH).toFixed(1);
+  const gridlines = [0, 0.5, 1].map(function(f){
+    const v = min + span * f, y = Y(v).toFixed(1);
+    return '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#eceef0" stroke-width="1"/>' +
+      '<text x="' + (L - 8) + '" y="' + (parseFloat(y) + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="#9aa1a9">' + shortMoney(v) + '</text>';
+  }).join('');
   const labels = data.map(function(d, i){
     if (i % 2 !== 1) return '';
     return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="#9aa1a9">' + d.label + '</text>';
   }).join('');
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="none" style="display:block;height:180px">' +
+  const first = data[0], last = data[data.length - 1];
+  const change = last.v - first.v, changePct = first.v ? change / first.v * 100 : 0;
+  const up = change >= 0, col = up ? '#1c7c4d' : '#b00000';
+  const lastDot = '<circle cx="' + X(data.length - 1).toFixed(1) + '" cy="' + Y(last.v).toFixed(1) + '" r="3.5" fill="#E60000"/>';
+  const lastLabel = '<text x="' + (W - R) + '" y="' + Math.max(T + 6, Y(last.v) - 8).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="#E60000">' + shortMoney(last.v) + '</text>';
+  const changeLabel = '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="9.5" fill="' + col + '">Last 12 months: ' + (up ? '+' : '') + shortMoney(change) + ' (' + (up ? '+' : '') + changePct.toFixed(1) + '%)</text>';
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="none" style="display:block;height:200px">' +
     '<defs><linearGradient id="nwgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E60000" stop-opacity="0.16"/><stop offset="1" stop-color="#E60000" stop-opacity="0"/></linearGradient></defs>' +
+    gridlines +
     '<polygon points="' + L + ',' + baseline + ' ' + pts + ' ' + X(data.length - 1).toFixed(1) + ',' + baseline + '" fill="url(#nwgrad)"/>' +
     '<polyline points="' + pts + '" fill="none" stroke="#E60000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-    labels +
+    lastDot + lastLabel + changeLabel + labels +
   '</svg>';
 }
 
@@ -1747,6 +1759,62 @@ const MARKET_SYMBOLS = [
 ];
 function fmtPct(p){ const v = Math.round(p*100)/100; return (v>=0?'+':'') + v.toFixed(2) + '%'; }
 function fmtMoney(n){ return n.toLocaleString('en-US',{style:'currency',currency:'USD'}); }
+function shortMoney(n){
+  const a = Math.abs(n);
+  if(a >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+  if(a >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
+  if(a >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+  return fmtMoney(n);
+}
+const ALLOC_COLORS = { BTC:'#F7931A', ETH:'#627EEA', SOL:'#14F195', AAPL:'#9BA1A8', QQQ:'#E60000', CASH:'#c9ced4' };
+function allocSegments(){
+  const segs = [];
+  let total = 0;
+  PORTFOLIO.forEach(function(p){
+    const d = LIVE[p.sym];
+    const val = d ? d.price * p.qty : 0;
+    total += val;
+    segs.push({ name:p.name, sym:p.sym, val:val, color:ALLOC_COLORS[p.sym] || '#999999' });
+  });
+  total += OTHER_ASSETS;
+  segs.push({ name:'Cash & bank deposits', sym:'CASH', val:OTHER_ASSETS, color:ALLOC_COLORS.CASH });
+  segs.forEach(function(s){ s.pct = total > 0 ? s.val/total*100 : 0; });
+  return { segs:segs, total:total };
+}
+function allocDonutSVG(){
+  const a = allocSegments(), total = a.total, segs = a.segs;
+  const size = 170, r = 62, w = 28, C = 2*Math.PI*r;
+  let acc = 0, rings = '';
+  segs.forEach(function(s){
+    if(s.val <= 0) return;
+    const frac = s.val / total;
+    const dash = frac * C;
+    rings += '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="'+s.color+'" stroke-width="'+w+'" stroke-dasharray="'+dash.toFixed(2)+' '+(C-dash).toFixed(2)+'" stroke-dashoffset="'+(-acc*C).toFixed(2)+'" transform="rotate(-90 '+(size/2)+' '+(size/2)+')"/>';
+    acc += frac;
+  });
+  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" style="flex-shrink:0" aria-hidden="true">'+rings+'<text x="'+(size/2)+'" y="'+(size/2-6)+'" text-anchor="middle" fill="#8a919a" font-size="11">Net worth</text><text x="'+(size/2)+'" y="'+(size/2+16)+'" text-anchor="middle" fill="#ffffff" font-size="17" style="font-family:var(--fh)">'+shortMoney(total)+'</text></svg>';
+}
+function allocLegendHTML(){
+  return allocSegments().segs.map(function(s){
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><span style="width:10px;height:10px;border-radius:2px;background:'+s.color+';flex-shrink:0"></span><span style="flex:1;font-size:13px;color:#d5d9dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s.name+'</span><span style="font-size:13px;font-family:var(--fm);color:#ffffff">'+(s.val>0?shortMoney(s.val):'\u2014')+'</span><span style="font-size:12px;color:#8a919a;width:42px;text-align:right">'+s.pct.toFixed(1)+'%</span></div>';
+  }).join('');
+}
+function allocBarsHTML(){
+  return allocSegments().segs.map(function(s){
+    return '<div style="margin-bottom:15px"><div class="row" style="padding:0 0 4px;border:none"><span style="font-size:13px">'+s.name+'</span><strong style="font-size:13px">'+s.pct.toFixed(1)+'%</strong></div><div style="font-size:12px;color:var(--muted);margin-bottom:6px">'+(s.val>0?shortMoney(s.val):'\u2014')+'</div><div style="height:8px;background:var(--bone);border-radius:2px"><div style="width:'+s.pct+'%;height:100%;background:'+s.color+';border-radius:2px"></div></div></div>';
+  }).join('');
+}
+function renderAlloc(){
+  const d = document.getElementById('alloc-donut');
+  const l = document.getElementById('alloc-legend');
+  const s = document.getElementById('alloc-list-side');
+  const sub = document.getElementById('networth-sub');
+  if(!LIVE.BTC){ if(sub) sub.textContent = 'Loading portfolio\u2026'; return; }
+  if(d) d.innerHTML = allocDonutSVG();
+  if(l) l.innerHTML = allocLegendHTML();
+  if(s) s.innerHTML = allocBarsHTML();
+  if(sub) sub.textContent = 'Portfolio ' + shortMoney(allocSegments().total - OTHER_ASSETS) + ' \u00b7 Cash & deposits ' + shortMoney(OTHER_ASSETS);
+}
 async function loadMarkets(){
   try {
     const cg = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true')).json();
@@ -1786,6 +1854,7 @@ function renderLive(){
     pv.innerHTML = `${fmtMoney(totalVal)}<span style="font-size:13px;color:${tcls};margin-left:10px">${fmtPct(totPct)}</span>`;
     const nw = document.getElementById('networth-value');
     if(nw && LIVE.BTC) nw.textContent = fmtMoney(totalVal + OTHER_ASSETS);
+    renderAlloc();
   }
 }
 
