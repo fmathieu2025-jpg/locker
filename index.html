@@ -681,7 +681,7 @@ function personalNoticeBody(){
     ${ubsNoticeLetterhead()}
     <div style="font-size:11px;color:#5A6169;margin-bottom:4px">Reference: UBS-RM-2026-4107</div>
     <div style="font-size:11px;color:#5A6169;margin-bottom:18px">November 18, 2026</div>
-    <div style="margin-bottom:18px;line-height:1.6">Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom</div>
+    <div style="margin-bottom:18px;line-height:1.6">Mr. Tommy Bellingham<br>Hurlingham Road<br>London SW6<br>United Kingdom</div>
     <h2 style="${noticeSerif()};font-size:22px;margin:0 0 14px">Notice of Account Review — US Tax Residency</h2>
     <p>Dear Mr. Bellingham,</p>
     <p>Our records identify you as a United States tax resident. As part of an inquiry we have received from the United States Internal Revenue Service in connection with the cross-border matter, your accounts are now the subject of a review.</p>
@@ -1036,7 +1036,7 @@ const ACCT_TX_SPECS = {
       { desc:"Electricity & gas bill", ref:"UTL", dir:-1, base:1600, jitter:500, count:1 },
       { desc:"Broadband & telecom", ref:"UTL", dir:-1, base:240, jitter:80, count:1 },
       { desc:"Digital subscription", ref:"SUB", dir:-1, base:140, jitter:50, count:3 },
-      { desc:"Property management (Richmond residence)", ref:"PM", dir:-1, base:32000, jitter:5000, count:1 },
+      { desc:"Property management (Hurlingham residence)", ref:"PM", dir:-1, base:32000, jitter:5000, count:1 },
       { desc:"Household services & maintenance", ref:"SVC", dir:-1, base:1500, jitter:600, count:2 },
       { desc:"Charitable contribution", ref:"CHR", dir:-1, base:25000, jitter:8000, count:1 },
       { desc:"Transfer to brokerage account", ref:"XFR", dir:-1, base:50000, jitter:20000, count:1 },
@@ -1695,7 +1695,7 @@ function buildFiatStatementPdf(acct, month){
   }).join('');
 
   const ref = stmtReference(acct.key, month.y, month.m);
-  const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
+  const infoLeft = 'Mr. Tommy Bellingham<br>Hurlingham Road<br>London SW6<br>United Kingdom';
   const infoRight = '<strong>'+esc(acct.name)+'</strong><br>Account number: '+esc(maskAcct(acct.num))+'<br>Currency: CHF<br>Reference: '+esc(ref);
   const titleRight = 'Created on:<br>'+pdfDateStr();
 
@@ -1727,7 +1727,7 @@ function buildBitcoinStatementPdf(d){
   const per = (d && d.period) ? d.period : { y:new Date().getFullYear(), m:new Date().getMonth(), label:'' };
   const ref = stmtReference('bitcoin', per.y, per.m+1);
   const shortAddr = BC_ADDR.slice(0,6)+'\u2026'+BC_ADDR.slice(-4);
-  const infoLeft = 'Mr. Tommy Bellingham<br>Oak Villa, 12 The Green<br>Richmond, London TW9 1LX<br>United Kingdom';
+  const infoLeft = 'Mr. Tommy Bellingham<br>Hurlingham Road<br>London SW6<br>United Kingdom';
   const infoRight = '<strong>Bitcoin Wallet</strong><br>Address: '+esc(shortAddr)+'<br>Network: Bitcoin<br>Reference: '+esc(ref);
   const titleRight = 'Created on:<br>'+pdfDateStr();
   const rows = d.items.map(function(i){
